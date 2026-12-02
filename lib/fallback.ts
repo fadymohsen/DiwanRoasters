@@ -1,4 +1,5 @@
 import { CATEGORY_IDS, CATEGORY_META, PRODUCTS } from "@/data/products";
+import { DEFAULT_SHIPPING_RATES } from "@/data/shipping";
 import { SITE } from "@/lib/site";
 import type { PublicCatalog } from "@/lib/types";
 
@@ -32,7 +33,7 @@ export function fallbackCatalog(): PublicCatalog {
       },
       variants: p.variants.map((v) => ({ ...v, sku: sku(p.id, v.key), compareAt: null, cost: null, stock: null, threshold: 5 })),
     })),
-    shippingRates: [],
+    shippingRates: DEFAULT_SHIPPING_RATES,
     settings: { storeName: "DIWAN", phone: SITE.phone, whatsapp: SITE.phone, supportEmail: "", orderPrefix: "DW" },
   };
 }

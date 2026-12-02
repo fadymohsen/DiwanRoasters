@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { PageHead, btnDark, btnLight, card, input } from "@/components/admin/AdminShell";
 import { useCatalogStore, type ShippingRate } from "@/store/useCatalogStore";
 import { useToastStore } from "@/store/useToastStore";
@@ -43,7 +43,7 @@ function Editor({ initial, onClose }: { initial: ShippingRate; onClose: () => vo
             <label className="text-sm font-medium">{l({ en: "Zone name (English)", ar: "اسم المنطقة (إنجليزي)" })}<input className={`${input} mt-1`} value={r.name.en} onChange={(e) => setR({ ...r, name: { ...r.name, en: e.target.value } })} dir="ltr" /></label>
             <label className="text-sm font-medium">{l({ en: "Zone name (Arabic)", ar: "اسم المنطقة (عربي)" })}<input className={`${input} mt-1`} value={r.name.ar} onChange={(e) => setR({ ...r, name: { ...r.name, ar: e.target.value } })} dir="rtl" /></label>
             <label className="text-sm font-medium sm:col-span-2">{l({ en: "Cities (comma separated, lowercase match)", ar: "المدن (مفصولة بفاصلة)" })}
-              <input className={`${input} mt-1`} value={cities} onChange={(e) => setCities(e.target.value)} placeholder="cairo, giza, القاهرة" />
+              <textarea rows={4} className={`${input} mt-1`} value={cities} onChange={(e) => setCities(e.target.value)} placeholder="cairo, giza, القاهرة" />
               <span className="mt-1 block text-xs font-normal text-[#616161]">{l({ en: "Use * to cover every city not listed in another zone.", ar: "استخدم * لتغطية كل مدينة غير مذكورة في منطقة أخرى." })}</span>
             </label>
           </div>
@@ -96,7 +96,10 @@ export default function ShippingPage() {
                   <td className="p-3"><bdi>{r.freeOver === null ? "—" : money(r.freeOver, lang)}</bdi></td>
                   <td className="p-3 text-[#616161]">{r.eta[lang] || "—"}</td>
                   <td className="p-3"><button onClick={() => upsert({ ...r, active: !r.active })} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r.active ? "bg-[#cdfee1] text-[#0c5132]" : "bg-[#e3e3e3] text-[#4a4a4a]"}`}>{r.active ? l({ en: "Active", ar: "مفعّل" }) : l({ en: "Off", ar: "متوقف" })}</button></td>
-                  <td className="p-3 text-end"><button className="rounded-md p-2 text-[#A8322F] hover:bg-[#A8322F]/10" aria-label={l({ en: `Delete ${r.name.en}`, ar: `حذف ${r.name.ar}` })} onClick={() => askConfirm({ title: l({ en: `Delete ${r.name.en}?`, ar: `حذف ${r.name.ar}؟` }), confirmLabel: l({ en: "Confirm", ar: "تأكيد" }), cancelLabel: l({ en: "Cancel", ar: "إلغاء" }), danger: true }).then((ok) => ok && (del(r.id), push(l({ en: `${r.name.en} deleted`, ar: `تم حذف ${r.name.ar}` }), "ok", { label: l({ en: "Undo", ar: "تراجع" }), run: () => upsert(r) })))}><Trash2 className="h-4 w-4" /></button></td>
+                  <td className="p-3 text-end whitespace-nowrap">
+                    <button className="rounded-md p-2 text-[#4a4a4a] hover:bg-black/5" aria-label={l({ en: `Edit ${r.name.en}`, ar: `تعديل ${r.name.ar}` })} onClick={() => setEdit(r)}><Pencil className="h-4 w-4" /></button>
+                    <button className="rounded-md p-2 text-[#A8322F] hover:bg-[#A8322F]/10" aria-label={l({ en: `Delete ${r.name.en}`, ar: `حذف ${r.name.ar}` })} onClick={() => askConfirm({ title: l({ en: `Delete ${r.name.en}?`, ar: `حذف ${r.name.ar}؟` }), confirmLabel: l({ en: "Confirm", ar: "تأكيد" }), cancelLabel: l({ en: "Cancel", ar: "إلغاء" }), danger: true }).then((ok) => ok && (del(r.id), push(l({ en: `${r.name.en} deleted`, ar: `تم حذف ${r.name.ar}` }), "ok", { label: l({ en: "Undo", ar: "تراجع" }), run: () => upsert(r) })))}><Trash2 className="h-4 w-4" /></button>
+                  </td>
                 </tr>
               ))}
             </tbody>

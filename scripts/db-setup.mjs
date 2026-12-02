@@ -3,6 +3,7 @@
 import pg from "pg";
 import { SCHEMA_SQL } from "../lib/server/schema.ts";
 import { PRODUCTS, CATEGORY_META, CATEGORY_IDS } from "../data/products.ts";
+import { DEFAULT_SHIPPING_RATES } from "../data/shipping.ts";
 import { SITE } from "../lib/site.ts";
 
 const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
@@ -61,6 +62,20 @@ try {
     "INSERT INTO settings (key, value) VALUES ('store', $1) ON CONFLICT (key) DO NOTHING",
     [JSON.stringify({ storeName: "DIWAN", phone: SITE.phone, whatsapp: SITE.phone, supportEmail: "", orderPrefix: "DW" })],
   );
+
+  const haveRates = (await db.query("SELECT count(*)::int AS n FROM shipping_rates")).rows[0].n;
+  if (haveRates > 0) {
+    console.log(`shipping_rates table already has ${haveRates} rows, seed skipped`);
+  } else {
+    for (const [i, r] of DEFAULT_SHIPPING_RATES.entries()) {
+      await db.query(
+        `INSERT INTO shipping_rates (id, name_ar, name_en, cities, price, free_over, eta_ar, eta_en, active, sort)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+        [r.id, r.name.ar, r.name.en, JSON.stringify(r.cities), r.price, r.freeOver, r.eta.ar, r.eta.en, r.active, i],
+      );
+    }
+    console.log(`seeded ${DEFAULT_SHIPPING_RATES.length} shipping rates`);
+  }
   console.log("done");
 } catch (e) {
   await db.query("ROLLBACK").catch(() => {});

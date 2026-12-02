@@ -37,11 +37,35 @@ export function applyCode(code: string, lines: PriceLine[], subtotal: number, di
   return { ok: true, amount: Math.min(raw, base), freeShipping: false, discount: d };
 }
 
+/** Normalize Latin case and common Arabic letter variants (أ/إ/آ -> ا, ة -> ه, ى -> ي) for city matching. */
+function normCity(s: string) {
+  return s
+    .trim()
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/\s+/g, " ");
+}
+
 export function findRate(rates: ShippingRate[], city: string) {
   const live = rates.filter((r) => r.active);
-  const c = city.trim().toLowerCase();
+  const c = normCity(city);
   if (!c) return null;
-  return live.find((r) => r.cities.some((x) => x !== "*" && c.includes(x.toLowerCase()))) ?? live.find((r) => r.cities.includes("*")) ?? null;
+  let best: ShippingRate | null = null;
+  let bestLen = 0;
+  for (const r of live) {
+    for (const raw of r.cities) {
+      if (raw === "*") continue;
+      const x = normCity(raw);
+      if (x && c.includes(x) && x.length > bestLen) {
+        best = r;
+        bestLen = x.length;
+      }
+    }
+  }
+  return best ?? live.find((r) => r.cities.includes("*")) ?? null;
 }
 
 export function shippingFor(rate: ShippingRate | null, subtotalAfterDiscount: number, freeShipping: boolean) {
