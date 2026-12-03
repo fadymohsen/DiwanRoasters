@@ -26,6 +26,10 @@ export const PAGES: Record<string, Entry> = {
   "/cart": { title: { en: "Your bag", ar: "سلتك" }, description: { en: "Review the blends in your bag.", ar: "راجع التوليفات في سلتك." } },
   "/checkout": { title: { en: "Checkout", ar: "إتمام الطلب" }, description: { en: "Place your order.", ar: "أكمل طلبك." } },
   "/gift-box": { title: { en: "Gift Box", ar: "بوكس الهدايا" }, description: { en: "DIWAN gift boxes, coming soon.", ar: "بوكسات هدايا ديوان، قريباً." } },
+  "/privacy": { title: { en: "Privacy Policy", ar: "سياسة الخصوصية" }, description: { en: "How DIWAN collects, uses and protects your personal information.", ar: "كيف تجمع ديوان معلوماتك الشخصية وتستخدمها وتحميها." } },
+  "/refund-policy": { title: { en: "Refund & Return Policy", ar: "سياسة الاسترداد والإرجاع" }, description: { en: "DIWAN's policy on returns, refunds and damaged items.", ar: "سياسة ديوان للإرجاع والاسترداد والمنتجات التالفة." } },
+  "/cancellation-policy": { title: { en: "Cancellation Policy", ar: "سياسة الإلغاء" }, description: { en: "How and when you can cancel a DIWAN order.", ar: "كيف ومتى يمكنك إلغاء طلبك في ديوان." } },
+  "/shipping-policy": { title: { en: "Shipping & Delivery Policy", ar: "سياسة الشحن والتوصيل" }, description: { en: "Delivery areas, timeframes and fees for DIWAN orders.", ar: "مناطق التوصيل والمواعيد والرسوم لطلبات ديوان." } },
 };
 
 const PRIVATE = new Set(["/cart", "/checkout"]);

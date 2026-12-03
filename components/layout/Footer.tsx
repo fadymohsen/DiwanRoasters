@@ -86,9 +86,17 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-sandy/15 pt-6 text-xs text-sandy/70 md:flex-row">
-          <p>&copy; 2026 DIWAN ROASTERY · CAIRO</p>
-          <p className="font-latin tracking-[0.2em]">{l({ en: "COFFEE FOR EVERY CULTURE", ar: "قهوة لكل ثقافة" })}</p>
+        <div className="mt-14 border-t border-sandy/15 pt-6 text-xs text-sandy/70">
+          <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
+            <p>&copy; 2026 DIWAN ROASTERY · CAIRO</p>
+            <p className="font-latin tracking-[0.2em]">{l({ en: "COFFEE FOR EVERY CULTURE", ar: "قهوة لكل ثقافة" })}</p>
+          </div>
+          <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sandy/50">
+            <li><Link href="/privacy" className="hover:text-sandy transition">{l({ en: "Privacy Policy", ar: "سياسة الخصوصية" })}</Link></li>
+            <li><Link href="/refund-policy" className="hover:text-sandy transition">{l({ en: "Refund & Return Policy", ar: "سياسة الاسترداد والإرجاع" })}</Link></li>
+            <li><Link href="/cancellation-policy" className="hover:text-sandy transition">{l({ en: "Cancellation Policy", ar: "سياسة الإلغاء" })}</Link></li>
+            <li><Link href="/shipping-policy" className="hover:text-sandy transition">{l({ en: "Shipping & Delivery Policy", ar: "سياسة الشحن والتوصيل" })}</Link></li>
+          </ul>
         </div>
       </div>
     </footer>
