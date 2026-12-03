@@ -33,6 +33,7 @@ async function send(opts: { to: string; subject: string; html: string; replyTo?:
 
 const PAY: Record<PayMethod, { en: string; ar: string }> = {
   cod: { en: "Cash on delivery", ar: "الدفع عند الاستلام" },
+  fawaterak: { en: "Online payment (Fawaterak)", ar: "دفع إلكتروني (فواتيرك)" },
   instapay: { en: "Instapay", ar: "إنستاباي" },
   wallet: { en: "Mobile wallet", ar: "محفظة إلكترونية" },
 };
@@ -137,7 +138,8 @@ ${cell(T.no, `<span dir="ltr">${esc(o.id)}</span>`, "34%")}${cell(T.date, fmtDat
 <div style="margin:30px 0 4px;font-size:12px;font-weight:700;letter-spacing:.5px;color:${C.muted};text-transform:uppercase">${T.items}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:2px solid ${C.green}">${items(o, lang)}</table>
 ${totals(o, lang)}
-${o.payment.method !== "cod" ? `<div style="margin-top:20px;padding:14px 18px;border-radius:12px;border:1px solid ${C.gold};background:#FBF6EA;font-size:14px">${T.payNote}</div>` : ""}
+${o.payment.method === "fawaterak" && o.payment.paid ? `<div style="margin-top:20px;padding:14px 18px;border-radius:12px;border:1px solid ${C.green};background:#EDF5F1;font-size:14px;color:${C.green}">${ar ? "تم استلام الدفع إلكترونياً بنجاح." : "Your online payment has been received."}</div>` : ""}
+${o.payment.method === "instapay" || o.payment.method === "wallet" ? `<div style="margin-top:20px;padding:14px 18px;border-radius:12px;border:1px solid ${C.gold};background:#FBF6EA;font-size:14px">${T.payNote}</div>` : ""}
 ${box(T.to, `<b>${esc(c.name)}</b><br>${esc(c.address)}<br>${esc(c.city)}<br><span dir="ltr">${esc(c.phone)}</span>`)}
 ${o.gift ? box(T.gift, `<b>${esc(o.gift.name)}</b> · <span dir="ltr">${esc(o.gift.phone)}</span>${o.gift.message ? `<br><i>“${esc(o.gift.message)}”</i>` : ""}`) : ""}
 ${c.notes ? box(T.note, esc(c.notes)) : ""}

@@ -20,9 +20,9 @@ async function post<T>(url: string, data: unknown): Promise<T> {
   return out as T;
 }
 
-/** Place the order. The server prices it again from the database, so the totals shown here are a preview. */
-export async function submitOrder(req: OrderRequest): Promise<Order> {
-  return (await post<{ order: Order }>("/api/orders", req)).order;
+/** Place the order. The server prices it again from the database; returns `paymentUrl` when redirecting to Fawaterak. */
+export async function submitOrder(req: OrderRequest): Promise<{ order: Order; paymentUrl?: string }> {
+  return post<{ order: Order; paymentUrl?: string }>("/api/orders", req);
 }
 
 export async function sendMessage(m: { name: string; contact: string; topic: string; body: string }) {

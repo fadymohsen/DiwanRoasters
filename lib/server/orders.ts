@@ -103,9 +103,11 @@ export async function createOrder(req: OrderRequest, opts: CreateOpts): Promise<
   const customer = validateCustomer(req.customer);
   if (opts.source === "web") {
     if (customer.city.length < 2) throw new OrderError("Enter your city.", 400, "اكتب مدينتك.");
-    if (customer.address.length < 6) throw new OrderError("Enter your street and building.", 400, "اكتب الشارع ورقم العقار.");
+    if (customer.address.length < 6) throw new OrderError("Enter your detailed address.", 400, "اكتب عنوانك بالتفصيل.");
   }
-  const payMethod: PayMethod = req.payMethod === "wallet" || req.payMethod === "instapay" ? req.payMethod : "cod";
+  const payMethod: PayMethod =
+    req.payMethod === "fawaterak" || req.payMethod === "wallet" || req.payMethod === "instapay" ? req.payMethod : "cod";
+  const orderLang = req.lang === "ar" ? "ar" : "en";
   const gift = req.gift && req.gift.name?.trim()
     ? { name: String(req.gift.name).trim().slice(0, 120), phone: String(req.gift.phone ?? "").trim().slice(0, 30), message: String(req.gift.message ?? "").trim().slice(0, 400) }
     : null;
@@ -138,7 +140,7 @@ export async function createOrder(req: OrderRequest, opts: CreateOpts): Promise<
       const s = shippingFor(findRate(rates, customer.city), after, freeShipping);
       if (s) shipping = { label: s.rate.name, price: s.price };
     }
-    const payDiscount = payMethod === "cod" ? 0 : Math.round((after * SITE.payDiscountPct) / 100);
+    const payDiscount = payMethod === "instapay" || payMethod === "wallet" ? Math.round((after * SITE.payDiscountPct) / 100) : 0;
     const total = after - payDiscount + (shipping?.price ?? 0);
 
     const now = Date.now();
@@ -155,14 +157,32 @@ export async function createOrder(req: OrderRequest, opts: CreateOpts): Promise<
     if (used) await q("UPDATE discounts SET used = used + 1 WHERE id = $1", [used.id]);
 
     const rows = await q(
-      `INSERT INTO orders (id, created_at, source, status, customer, customer_phone, lines, subtotal, discount, shipping, total, pay_method, pay_discount, gift, timeline)
-       VALUES ($1,$2,$3,'new',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
+      `INSERT INTO orders (id, created_at, source, status, customer, customer_phone, lines, subtotal, discount, shipping, total, pay_method, pay_discount, order_lang, gift, timeline)
+       VALUES ($1,$2,$3,'new',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
       [
         id, now, opts.source, JSON.stringify(customer), digits(customer.phone),
         JSON.stringify(lines.map((l) => ({ key: l.key, name: l.name, variant: l.variantLabel, qty: l.qty, price: l.variant.price }))),
-        subtotal, discount && JSON.stringify(discount), shipping && JSON.stringify(shipping), total, payMethod, payDiscount, gift && JSON.stringify(gift), JSON.stringify(log),
+        subtotal, discount && JSON.stringify(discount), shipping && JSON.stringify(shipping), total, payMethod, payDiscount, orderLang, gift && JSON.stringify(gift), JSON.stringify(log),
       ],
     );
     return toOrder(rows[0]);
+  });
+}
+
+/** Roll back a freshly-created online order if the payment gateway refused to open an invoice. */
+export async function abortOrder(orderId: string) {
+  await tx(async (c) => {
+    const found = (await c.query("SELECT * FROM orders WHERE id = $1 FOR UPDATE", [orderId])).rows[0];
+    if (!found || found.paid) return;
+    for (const l of found.lines as { key: string; qty: number }[]) {
+      const i = l.key.indexOf(":");
+      const [pid, vk] = [l.key.slice(0, i), l.key.slice(i + 1)];
+      await c.query("UPDATE variants SET stock = stock + $3 WHERE product_id = $1 AND key = $2 AND stock IS NOT NULL", [pid, vk, l.qty]);
+    }
+    await c.query("DELETE FROM adjustments WHERE reason = 'order' AND note = $1", [orderId]);
+    if (found.discount?.code) {
+      await c.query("UPDATE discounts SET used = GREATEST(0, used - 1) WHERE lower(code) = lower($1)", [found.discount.code]);
+    }
+    await c.query("DELETE FROM orders WHERE id = $1", [orderId]);
   });
 }

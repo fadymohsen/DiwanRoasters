@@ -7,10 +7,12 @@ import { Check, Loader2 } from "lucide-react";
 import HeaderNav from "@/components/layout/HeaderNav";
 import CartDrawer from "@/components/layout/CartDrawer";
 import OrderSummary from "@/components/shop/OrderSummary";
+import CitySelect, { type SelectedArea } from "@/components/shop/CitySelect";
 import { LineSkeleton } from "@/components/shop/CartLines";
 import { useBagReady, useCartLines } from "@/lib/cart";
 import type { Order, PayMethod } from "@/lib/types";
 import { ApiError, submitOrder } from "@/lib/client/shop";
+import { useCatalogStore } from "@/store/useCatalogStore";
 import { useShopStore } from "@/store/useShopStore";
 import { useLocalized } from "@/lib/i18n";
 import { SplitText } from "@/components/ui/motion";
@@ -18,8 +20,8 @@ import { SITE, waLink } from "@/lib/site";
 import { money } from "@/lib/format";
 import { useLangStore } from "@/lib/i18n";
 
-type Form = { name: string; phone: string; email: string; address: string; city: string; notes: string };
-const EMPTY: Form = { name: "", phone: "", email: "", address: "", city: "", notes: "" };
+type Form = { name: string; phone: string; email: string; address: string; city: string; district: string; notes: string };
+const EMPTY: Form = { name: "", phone: "", email: "", address: "", city: "", district: "", notes: "" };
 
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
   return (
@@ -42,22 +44,33 @@ export default function CheckoutPage() {
   const gift = useShopStore((s) => s.gift);
   const promoCode = useShopStore((s) => s.promo);
   const setShipCity = useShopStore((s) => s.setShipCity);
+  const shippingRates = useCatalogStore((s) => s.shippingRates);
   const hydrated = useBagReady();
   const clearCart = useShopStore((s) => s.clearCart);
 
   const [form, setForm] = useState<Form>(EMPTY);
+  const [area, setArea] = useState<SelectedArea | null>(null);
   const [touched, setTouched] = useState<Partial<Record<keyof Form, boolean>>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Order | null>(null);
   const [problem, setProblem] = useState("");
 
+  const hasRates = shippingRates.some((r) => r.active);
+  const needsDistrict = !!area?.needsCity;
   const digits = form.phone.replace(/\D/g, "");
   const errors: Partial<Record<keyof Form, string>> = {
     name: form.name.trim().length < 2 ? l({ en: "Enter your full name.", ar: "اكتب اسمك بالكامل." }) : undefined,
     phone: digits.length < 10 || digits.length > 15 ? l({ en: "Enter a phone number we can reach.", ar: "اكتب رقم هاتف يمكننا الاتصال بك عليه." }) : undefined,
     email: form.email && !/^\S+@\S+\.\S+$/.test(form.email) ? l({ en: "That email does not look right.", ar: "تأكد من كتابة البريد الإلكتروني بشكل صحيح." }) : undefined,
-    city: form.city.trim().length < 2 ? l({ en: "Enter your city.", ar: "اكتب مدينتك." }) : undefined,
-    address: form.address.trim().length < 6 ? l({ en: "Enter your street and building.", ar: "اكتب الشارع ورقم العقار." }) : undefined,
+    city: hasRates
+      ? !area
+        ? l({ en: "Choose your governorate or area.", ar: "اختر المحافظة أو المنطقة." })
+        : undefined
+      : form.city.trim().length < 2
+        ? l({ en: "Enter your city.", ar: "اكتب مدينتك." })
+        : undefined,
+    district: needsDistrict && form.district.trim().length < 2 ? l({ en: "Enter your city or district.", ar: "اكتب المدينة أو المنطقة." }) : undefined,
+    address: form.address.trim().length < 6 ? l({ en: "Enter your detailed address.", ar: "اكتب عنوانك بالتفصيل." }) : undefined,
   };
   const giftDigits = gift.phone.replace(/\D/g, "");
   const giftErrors = {
@@ -69,19 +82,33 @@ export default function CheckoutPage() {
   const blur = (k: keyof Form) => () => setTouched({ ...touched, [k]: true });
   const err = (k: keyof Form) => (touched[k] ? errors[k] : undefined);
 
+  const selectArea = (next: SelectedArea) => {
+    setArea(next);
+    const district = next.needsCity ? form.district : "";
+    const cityLabel = next[lang];
+    setForm((f) => ({ ...f, city: cityLabel, district }));
+    setTouched((t) => ({ ...t, city: true, district: next.needsCity ? t.district : false }));
+    setShipCity(district.trim() ? `${cityLabel} - ${district.trim()}` : cityLabel);
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    setTouched({ name: true, phone: true, email: true, city: true, address: true });
+    setTouched({ name: true, phone: true, email: true, city: true, district: true, address: true });
     if (!valid || blocked || lines.length === 0) {
       // send the keyboard to the first field that needs attention
-      window.setTimeout(() => document.querySelector<HTMLElement>('form [aria-invalid="true"]')?.focus(), 0);
+      window.setTimeout(() => document.querySelector<HTMLElement>('form [aria-invalid="true"], form [data-invalid="true"]')?.focus(), 0);
       return;
     }
     setBusy(true);
     setProblem("");
+    const fullCity = area
+      ? area.needsCity && form.district.trim()
+        ? `${area[lang]} - ${form.district.trim()}`
+        : area[lang]
+      : form.city.trim();
     // the server prices the bag again from the database; what you saw is a preview
     submitOrder({
-      customer: { ...form, name: form.name.trim() },
+      customer: { name: form.name.trim(), phone: form.phone, email: form.email, address: form.address, city: fullCity, notes: form.notes },
       lines: lines.map((x) => ({ key: x.key, qty: x.qty })),
       promo: promo?.ok ? promoCode : undefined,
       payMethod,
@@ -89,16 +116,21 @@ export default function CheckoutPage() {
       gift: gift.on ? { name: gift.name.trim(), phone: gift.phone, message: gift.message.trim() } : null,
       website: (document.getElementById("f-website") as HTMLInputElement | null)?.value ?? "",
     })
-      .then((order) => {
+      .then(({ order, paymentUrl }) => {
+        if (paymentUrl) {
+          window.location.href = paymentUrl;
+          return;
+        }
         clearCart();
         setDone(order);
         window.scrollTo({ top: 0 });
+        setBusy(false);
       })
       .catch((e: unknown) => {
         if (e instanceof ApiError) setProblem((lang === "ar" ? e.ar : e.message) || e.message);
         else setProblem(l({ en: "We could not reach the server. Check your connection and try again.", ar: "تعذّر الاتصال بالخادم. تأكد من الإنترنت وحاول مرة أخرى." }));
-      })
-      .finally(() => setBusy(false));
+        setBusy(false);
+      });
   };
 
   return (
@@ -170,12 +202,57 @@ export default function CheckoutPage() {
                     <fieldset>
                       <legend className="mb-4 font-editorial text-2xl font-semibold text-green">{l({ en: "Delivery", ar: "التوصيل" })}</legend>
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field id="f-city" label={l({ en: "City", ar: "المدينة" })} error={err("city")}>
-                          <input value={form.city} onChange={(e) => { set("city")(e); setShipCity(e.target.value); }} id="f-city" aria-invalid={!!err("city")} aria-describedby={err("city") ? "f-city-err" : undefined} onBlur={blur("city")} autoComplete="address-level2" className={inputCls(!!err("city"))} />
-                        </Field>
-                        <Field id="f-address" label={l({ en: "Street and building", ar: "الشارع والعقار" })} error={err("address")}>
-                          <input value={form.address} onChange={set("address")} id="f-address" aria-invalid={!!err("address")} aria-describedby={err("address") ? "f-address-err" : undefined} onBlur={blur("address")} autoComplete="street-address" className={inputCls(!!err("address"))} />
-                        </Field>
+                        <div className={needsDistrict ? "" : "sm:col-span-2"}>
+                          <Field id="f-city" label={l({ en: "Governorate / Area", ar: "المحافظة / المنطقة" })} error={err("city")}>
+                            {hasRates ? (
+                              <CitySelect
+                                id="f-city"
+                                rates={shippingRates}
+                                value={area}
+                                onChange={selectArea}
+                                onBlur={blur("city")}
+                                invalid={!!err("city")}
+                                describedBy={err("city") ? "f-city-err" : undefined}
+                              />
+                            ) : (
+                              <input value={form.city} onChange={(e) => { set("city")(e); setShipCity(e.target.value); }} id="f-city" aria-invalid={!!err("city")} aria-describedby={err("city") ? "f-city-err" : undefined} onBlur={blur("city")} autoComplete="address-level2" className={inputCls(!!err("city"))} />
+                            )}
+                          </Field>
+                        </div>
+                        <AnimatePresence initial={false}>
+                          {needsDistrict && (
+                            <motion.div
+                              key="district"
+                              initial={{ opacity: 0, y: -6 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -6 }}
+                              transition={{ duration: 0.18 }}
+                            >
+                              <Field id="f-district" label={l({ en: "City / District", ar: "المدينة / الحي" })} error={err("district")}>
+                                <input
+                                  id="f-district"
+                                  value={form.district}
+                                  onChange={(e) => {
+                                    const d = e.target.value;
+                                    setForm((f) => ({ ...f, district: d }));
+                                    if (area) setShipCity(d.trim() ? `${area[lang]} - ${d.trim()}` : area[lang]);
+                                  }}
+                                  onBlur={blur("district")}
+                                  aria-invalid={!!err("district")}
+                                  aria-describedby={err("district") ? "f-district-err" : undefined}
+                                  placeholder={l({ en: "e.g. Maadi, Nasr City, Dokki", ar: "مثال: المعادي، مدينة نصر، الدقي" })}
+                                  autoComplete="address-level3"
+                                  className={inputCls(!!err("district"))}
+                                />
+                              </Field>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                        <div className="sm:col-span-2">
+                          <Field id="f-address" label={l({ en: "Detailed address", ar: "العنوان بالتفصيل" })} error={err("address")}>
+                            <input value={form.address} onChange={set("address")} id="f-address" aria-invalid={!!err("address")} aria-describedby={err("address") ? "f-address-err" : undefined} onBlur={blur("address")} autoComplete="street-address" className={inputCls(!!err("address"))} />
+                          </Field>
+                        </div>
                         <div className="sm:col-span-2">
                           <Field id="f-notes" label={l({ en: "Delivery notes (optional)", ar: "ملاحظات التوصيل (اختياري)" })}>
                             <textarea id="f-notes" rows={3} value={form.notes} onChange={set("notes")} className={inputCls(false)} />
@@ -188,8 +265,14 @@ export default function CheckoutPage() {
                       <legend className="mb-4 font-editorial text-2xl font-semibold text-green">{l({ en: "Payment", ar: "الدفع" })}</legend>
                       <div className="space-y-3">
                         {([
+                          {
+                            id: "fawaterak",
+                            t: { en: "Online payment (Card / Wallet / Fawry)", ar: "دفع إلكتروني (بطاقة بنكية / محفظة / فوري)" },
+                            d: { en: "Pay securely online via Fawaterak.", ar: "ادفع بأمان أونلاين عبر بوابة فواتيرك." },
+                            off: false,
+                          },
                           { id: "cod", t: { en: "Cash on delivery", ar: "الدفع عند الاستلام" }, d: { en: "Pay the courier when your order arrives.", ar: "تدفع للمندوب عند وصول الطلب." }, off: false },
-                          { id: "instapay", t: { en: "Instapay", ar: "إنستاباي" }, d: { en: `Transfer to ${SITE.instapay}`, ar: `حوّل على إنستاباي إلى ${SITE.instapay}` }, off: true },
+                          { id: "instapay", t: { en: "Instapay", ar: "إنستاباي" }, d: { en: SITE.instapay ? `Transfer to ${SITE.instapay}` : "Transfer via Instapay after placing your order.", ar: SITE.instapay ? `حوّل على إنستاباي إلى ${SITE.instapay}` : "تحويل عبر إنستاباي بعد تأكيد الطلب." }, off: true },
                           { id: "wallet", t: { en: "Mobile wallet", ar: "محفظة إلكترونية" }, d: { en: `Transfer to ${SITE.wallet}`, ar: `حوّل من محفظة إلكترونية إلى ${SITE.wallet}` }, off: true },
                         ] as { id: PayMethod; t: { en: string; ar: string }; d: { en: string; ar: string }; off: boolean }[]).map((m) => (
                           <label key={m.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-n100 p-4 transition ${payMethod === m.id ? "border-green" : "border-n300 hover:border-green/50"}`}>
@@ -204,7 +287,17 @@ export default function CheckoutPage() {
                           </label>
                         ))}
                       </div>
-                      {payMethod !== "cod" && (
+                      {payMethod === "fawaterak" && (
+                        <div className="mt-4 rounded-xl bg-green/10 p-4 text-sm leading-relaxed text-green" aria-live="polite">
+                          <p>
+                            {l({
+                              en: "You will be redirected to Fawaterak's secure payment page to complete your payment.",
+                              ar: "سيتم تحويلك إلى صفحة الدفع الآمنة عبر فواتيرك لإتمام عملية الدفع.",
+                            })}
+                          </p>
+                        </div>
+                      )}
+                      {(payMethod === "instapay" || payMethod === "wallet") && (
                         <div className="mt-4 rounded-xl bg-green/10 p-4 text-sm leading-relaxed text-green" aria-live="polite">
                           {(payMethod === "instapay" ? SITE.instapay : SITE.wallet) ? (
                             <p>
@@ -226,7 +319,16 @@ export default function CheckoutPage() {
                     {problem && <p role="alert" className="mt-3 rounded-lg bg-[#A8322F]/10 px-3 py-2 text-sm text-[#A8322F]">{problem}</p>}
                     {blocked && <p role="alert" className="mt-3 text-xs text-[#A8322F]">{l({ en: "Some items are unavailable. Review your bag.", ar: "بعض المنتجات لم تعد متوفرة. راجع سلتك." })}</p>}
                     <button type="submit" disabled={busy || blocked} className="btn btn-primary mt-5 w-full disabled:opacity-60">
-                      {busy ? (<><Loader2 className="h-4 w-4 animate-spin" />{l({ en: "Placing order", ar: "جارٍ تأكيد الطلب" })}</>) : l({ en: "Place order", ar: "تأكيد الطلب" })}
+                      {busy ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          {payMethod === "fawaterak" ? l({ en: "Redirecting to payment", ar: "جارٍ التحويل للدفع" }) : l({ en: "Placing order", ar: "جارٍ تأكيد الطلب" })}
+                        </>
+                      ) : payMethod === "fawaterak" ? (
+                        l({ en: "Proceed to payment", ar: "المتابعة للدفع" })
+                      ) : (
+                        l({ en: "Place order", ar: "تأكيد الطلب" })
+                      )}
                     </button>
                     <Link href="/cart" className="mt-3 block text-center text-sm font-medium text-green hover:underline">{l({ en: "Edit bag", ar: "تعديل السلة" })}</Link>
                   </aside>

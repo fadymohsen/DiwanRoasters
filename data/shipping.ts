@@ -1,5 +1,79 @@
 import type { ShippingRate } from "@/lib/types";
 
+export interface ShippingArea {
+  en: string;
+  ar: string;
+  /** When true (Cairo / Giza), checkout opens a second field for the specific district or city. */
+  needsCity?: boolean;
+}
+
+/** Canonical delivery options shown in the checkout dropdown, matched dynamically against active admin shipping rates. */
+export const SHIPPING_AREAS: ShippingArea[] = [
+  // 65 EGP — Cairo & Giza
+  { en: "Cairo", ar: "القاهرة", needsCity: true },
+  { en: "Giza", ar: "الجيزة", needsCity: true },
+  // 70 EGP
+  { en: "First Settlement", ar: "التجمع الأول" },
+  { en: "El Rehab", ar: "الرحاب" },
+  { en: "Helwan", ar: "حلوان" },
+  { en: "Mokattam", ar: "المقطم" },
+  // 75 EGP
+  { en: "Fifth Settlement", ar: "التجمع الخامس" },
+  { en: "Madinaty", ar: "مدينتي" },
+  { en: "El Shorouk", ar: "الشروق" },
+  { en: "El Obour", ar: "العبور" },
+  { en: "El Salam", ar: "السلام" },
+  { en: "Katameya", ar: "القطامية" },
+  { en: "6th of October", ar: "6 أكتوبر" },
+  { en: "Sheikh Zayed", ar: "الشيخ زايد" },
+  { en: "Hadayek El Ahram", ar: "حدائق الأهرام" },
+  { en: "Abu El Nomros", ar: "أبو النمرس" },
+  { en: "El Manawat", ar: "المنوات" },
+  { en: "Saqqara", ar: "سقارة" },
+  { en: "Manshiyat El Qanater", ar: "منشية القناطر" },
+  { en: "Kerdasa", ar: "كرداسة" },
+  { en: "Ossim", ar: "أوسيم" },
+  { en: "El Manashi", ar: "المناشي" },
+  { en: "El Mansouriya", ar: "المنصورية" },
+  { en: "Abu Rawash", ar: "أبو رواش" },
+  { en: "Nahya El Balad", ar: "ناهيا البلد" },
+  // 80 EGP
+  { en: "El Hawamdiya", ar: "الحوامدية" },
+  { en: "El Badrashein", ar: "البدرشين" },
+  { en: "Hadayek October", ar: "حدائق أكتوبر" },
+  // 85 EGP
+  { en: "Alexandria", ar: "الإسكندرية" },
+  { en: "Gharbia", ar: "الغربية" },
+  { en: "Dakahlia", ar: "الدقهلية" },
+  { en: "Qalyubia", ar: "القليوبية" },
+  { en: "Suez", ar: "السويس" },
+  // 90 EGP
+  { en: "Ismailia", ar: "الإسماعيلية" },
+  { en: "Port Said", ar: "بورسعيد" },
+  { en: "Monufia", ar: "المنوفية" },
+  { en: "Sharqia", ar: "الشرقية" },
+  { en: "Damietta", ar: "دمياط" },
+  { en: "Beheira", ar: "البحيرة" },
+  { en: "Kafr El Sheikh", ar: "كفر الشيخ" },
+  // 105 EGP
+  { en: "Minya", ar: "المنيا" },
+  { en: "Beni Suef", ar: "بني سويف" },
+  { en: "Sohag", ar: "سوهاج" },
+  { en: "Fayoum", ar: "الفيوم" },
+  { en: "El Saff", ar: "الصف" },
+  { en: "El Ayat", ar: "العياط" },
+  { en: "Assiut", ar: "أسيوط" },
+  // 120 EGP
+  { en: "Luxor", ar: "الأقصر" },
+  { en: "Qena", ar: "قنا" },
+  { en: "Aswan", ar: "أسوان" },
+  // 150 EGP
+  { en: "North Coast", ar: "الساحل الشمالي" },
+  { en: "Matrouh", ar: "مطروح" },
+  // 170 EGP
+  { en: "Hurghada", ar: "الغردقة" },
+];
+
 /** Default shipping zones (Black Horse Shipping Company). Seeded into Postgres and editable in /admin/shipping. */
 export const DEFAULT_SHIPPING_RATES: ShippingRate[] = [
   {

@@ -133,7 +133,7 @@ export interface Refund {
   restocked: boolean;
 }
 
-export type PayMethod = "cod" | "instapay" | "wallet";
+export type PayMethod = "cod" | "fawaterak" | "instapay" | "wallet";
 
 export interface Gift {
   name: string;
@@ -153,7 +153,7 @@ export interface Order {
   total: number;
   refunds: Refund[];
   status: OrderStatus;
-  payment: { method: PayMethod; paid: boolean };
+  payment: { method: PayMethod; paid: boolean; invoiceId?: string | null; invoiceUrl?: string | null };
   /** EGP taken off for paying by Instapay or wallet */
   payDiscount?: number;
   /** Set when the order is a gift: who receives it */

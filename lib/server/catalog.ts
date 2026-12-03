@@ -34,7 +34,8 @@ export const toRate = (r: Row): ShippingRate => ({
 export const toOrder = (r: Row): Order => ({
   id: r.id, createdAt: r.created_at, source: r.source, customer: r.customer, lines: r.lines, subtotal: r.subtotal,
   discount: r.discount, shipping: r.shipping, total: r.total, refunds: r.refunds, status: r.status,
-  payment: { method: r.pay_method, paid: r.paid }, payDiscount: r.pay_discount, gift: r.gift, tracking: r.tracking,
+  payment: { method: r.pay_method, paid: r.paid, invoiceId: r.invoice_id ?? null, invoiceUrl: r.invoice_url ?? null },
+  payDiscount: r.pay_discount, gift: r.gift, tracking: r.tracking,
   internalNote: r.internal_note, timeline: r.timeline,
 });
 

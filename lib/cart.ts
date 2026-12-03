@@ -59,7 +59,7 @@ export function useCartLines() {
     const after = subtotal - discountAmount;
     const ship = shippingFor(findRate(rates, city), after, !!code?.ok && code.freeShipping);
     // paying by Instapay or wallet takes a further percentage off the goods, after any promo code
-    const payDiscount = payMethod === "cod" ? 0 : Math.round((after * SITE.payDiscountPct) / 100);
+    const payDiscount = payMethod === "instapay" || payMethod === "wallet" ? Math.round((after * SITE.payDiscountPct) / 100) : 0;
     const total = after - payDiscount + (ship?.price ?? 0);
     return { lines, count, subtotal, savings, blocked, promo: code, discountAmount, shipping: ship, total, payDiscount, payMethod };
   }, [cart, items, rates, promo, verdict, city, payMethod]);

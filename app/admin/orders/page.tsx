@@ -51,7 +51,16 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
             <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${order.payment.paid ? "bg-[#cdfee1] text-[#0c5132]" : "bg-[#ffeb78] text-[#5e4200]"}`}>
               {order.payment.paid ? l({ en: "Paid", ar: "مدفوع" }) : l({ en: "Unpaid", ar: "غير مدفوع" })}
             </span>
-            <span className="rounded-full bg-[#ececec] px-2.5 py-1 text-xs font-semibold text-[#4a4a4a]">{order.payment.method === "cod" ? l({ en: "Cash on delivery", ar: "عند الاستلام" }) : order.payment.method === "instapay" ? "Instapay" : l({ en: "Wallet", ar: "محفظة" })}</span>
+            <span className="rounded-full bg-[#ececec] px-2.5 py-1 text-xs font-semibold text-[#4a4a4a]">
+              {order.payment.method === "cod"
+                ? l({ en: "Cash on delivery", ar: "عند الاستلام" })
+                : order.payment.method === "fawaterak"
+                  ? l({ en: "Fawaterak", ar: "فواتيرك" })
+                  : order.payment.method === "instapay"
+                    ? "Instapay"
+                    : l({ en: "Wallet", ar: "محفظة" })}
+              {order.payment.invoiceId ? ` #${order.payment.invoiceId}` : ""}
+            </span>
           </div>
           <button onClick={onClose} className="rounded-md p-2 hover:bg-black/5" aria-label={l({ en: "Close", ar: "إغلاق" })}><X className="h-5 w-5" /></button>
         </div>

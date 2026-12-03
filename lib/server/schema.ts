@@ -59,11 +59,20 @@ CREATE TABLE IF NOT EXISTS orders (
   pay_method text NOT NULL DEFAULT 'cod',
   paid boolean NOT NULL DEFAULT false,
   pay_discount integer NOT NULL DEFAULT 0,
+  invoice_id text,
+  invoice_key text,
+  invoice_url text,
+  order_lang text NOT NULL DEFAULT 'en',
   gift jsonb,
   tracking jsonb NOT NULL DEFAULT '{"courier":"","number":""}',
   internal_note text NOT NULL DEFAULT '',
   timeline jsonb NOT NULL DEFAULT '[]'
 );
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS invoice_id text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS invoice_key text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS invoice_url text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_lang text NOT NULL DEFAULT 'en';
+CREATE INDEX IF NOT EXISTS orders_invoice_idx ON orders (invoice_id);
 CREATE INDEX IF NOT EXISTS orders_created_idx ON orders (created_at DESC);
 CREATE INDEX IF NOT EXISTS orders_phone_idx ON orders (customer_phone);
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders (status);
