@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import HeaderNav from "@/components/layout/HeaderNav";
 import CartDrawer from "@/components/layout/CartDrawer";
 import Footer from "@/components/layout/Footer";
@@ -18,6 +19,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function RefundPolicyPage() {
   const l = useLocalized();
+  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   return (
     <>
