@@ -26,7 +26,7 @@ export default function PrivacyPage() {
 
       <main className="bg-sand min-h-screen">
         {/* Hero */}
-        <section className="bg-green px-5 py-20 text-center md:py-28">
+        <section data-header-solid className="bg-green px-5 py-20 text-center md:py-28">
           <Reveal>
             <p className="mb-3 font-latin text-xs uppercase tracking-widest text-sand/60">
               {l({ en: "Legal", ar: "القانوني" })}
