@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS orders (
   pay_method text NOT NULL DEFAULT 'cod',
   paid boolean NOT NULL DEFAULT false,
   pay_discount integer NOT NULL DEFAULT 0,
+  gateway_method text,
   invoice_id text,
   invoice_key text,
   invoice_url text,
@@ -68,6 +69,7 @@ CREATE TABLE IF NOT EXISTS orders (
   internal_note text NOT NULL DEFAULT '',
   timeline jsonb NOT NULL DEFAULT '[]'
 );
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS gateway_method text;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS invoice_id text;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS invoice_key text;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS invoice_url text;

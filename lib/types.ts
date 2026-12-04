@@ -153,7 +153,7 @@ export interface Order {
   total: number;
   refunds: Refund[];
   status: OrderStatus;
-  payment: { method: PayMethod; paid: boolean; invoiceId?: string | null; invoiceUrl?: string | null };
+  payment: { method: PayMethod; paid: boolean; channel?: string | null; invoiceId?: string | null; invoiceUrl?: string | null };
   /** EGP taken off for paying by Instapay or wallet */
   payDiscount?: number;
   /** Set when the order is a gift: who receives it */

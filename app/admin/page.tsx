@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Download, TrendingDown, TrendingUp } from "lucide-react";
 import { PageHead, btnLight, card } from "@/components/admin/AdminShell";
 import { AreaChart, Bar } from "@/components/admin/charts";
-import { STATUSES } from "@/components/admin/orderMeta";
+import { STATUSES, payMethodLabel } from "@/components/admin/orderMeta";
 import { isLow, useCatalogStore, type Order } from "@/store/useCatalogStore";
 import { categoryName } from "@/lib/catalog";
 import { downloadCsv } from "@/lib/csv";
@@ -105,8 +105,8 @@ export default function AdminOverview() {
 
   const exportOrders = () =>
     downloadCsv("diwan-orders.csv", [
-      ["Order", "Date", "Customer", "Phone", "City", "Status", "Paid", "Total (EGP)", "Items"],
-      ...orders.map((o) => [o.id, new Date(o.createdAt).toISOString(), o.customer.name, o.customer.phone, o.customer.city, o.status, o.payment.paid ? "yes" : "no", o.total, o.lines.map((x) => `${x.name.en} ${x.variant.en} x${x.qty}`).join("; ")]),
+      ["Order", "Date", "Customer", "Phone", "City", "Status", "Payment Method", "Paid", "Total (EGP)", "Items"],
+      ...orders.map((o) => [o.id, new Date(o.createdAt).toISOString(), o.customer.name, o.customer.phone, o.customer.city, o.status, payMethodLabel(o.payment, "en"), o.payment.paid ? "yes" : "no", o.total, o.lines.map((x) => `${x.name.en} ${x.variant.en} x${x.qty}`).join("; ")]),
     ]);
 
   const kpis = [

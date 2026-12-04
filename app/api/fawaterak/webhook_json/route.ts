@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   const invoiceId = data.invoice_id !== undefined ? String(data.invoice_id) : undefined;
   const invoiceKey = typeof data.invoice_key === "string" ? data.invoice_key : undefined;
   const parsed = parsePayLoad(data.pay_load ?? data.payLoad);
-  const lookup = { orderId: parsed.orderId, invoiceId, invoiceKey };
+  const lookup = { orderId: parsed.orderId, invoiceId, invoiceKey, via: method };
 
   try {
     if (status === "paid" && event !== "refund") {

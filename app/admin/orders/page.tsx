@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Check, Download, Plus, Search, X } from "lucide-react";
 import { PageHead, btnDark, btnLight, card, input } from "@/components/admin/AdminShell";
-import { COURIERS, FLOW, STATUSES, nextStatus } from "@/components/admin/orderMeta";
-import { useCatalogStore, type Order, type OrderStatus } from "@/store/useCatalogStore";
+import { COURIERS, FLOW, PAY_METHODS, STATUSES, nextStatus, payMethodLabel } from "@/components/admin/orderMeta";
+import { useCatalogStore, type Order, type OrderStatus, type PayMethod } from "@/store/useCatalogStore";
 import { useToastStore } from "@/store/useToastStore";
 import { downloadCsv } from "@/lib/csv";
 import { useLangStore, useLocalized } from "@/lib/i18n";
@@ -52,14 +52,8 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
               {order.payment.paid ? l({ en: "Paid", ar: "مدفوع" }) : l({ en: "Unpaid", ar: "غير مدفوع" })}
             </span>
             <span className="rounded-full bg-[#ececec] px-2.5 py-1 text-xs font-semibold text-[#4a4a4a]">
-              {order.payment.method === "cod"
-                ? l({ en: "Cash on delivery", ar: "عند الاستلام" })
-                : order.payment.method === "fawaterak"
-                  ? l({ en: "Fawaterak", ar: "فواتيرك" })
-                  : order.payment.method === "instapay"
-                    ? "Instapay"
-                    : l({ en: "Wallet", ar: "محفظة" })}
-              {order.payment.invoiceId ? ` #${order.payment.invoiceId}` : ""}
+              <bdi>{payMethodLabel(order.payment, lang)}</bdi>
+              {order.payment.invoiceId ? <bdi dir="ltr">{` #${order.payment.invoiceId}`}</bdi> : ""}
             </span>
           </div>
           <button onClick={onClose} className="rounded-md p-2 hover:bg-black/5" aria-label={l({ en: "Close", ar: "إغلاق" })}><X className="h-5 w-5" /></button>
@@ -132,6 +126,23 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
               <p>{order.customer.city}</p>
               {order.customer.notes && <p className="mt-1 text-[#616161]">{order.customer.notes}</p>}
             </div>
+            <div className="sm:col-span-2 border-t border-[#f0f0f0] pt-3">
+              <h3 className="mb-1.5 text-sm font-semibold">{l({ en: "Payment", ar: "الدفع" })}</h3>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                <span className="font-medium"><bdi>{payMethodLabel(order.payment, lang)}</bdi></span>
+                <span className={order.payment.paid ? "font-medium text-[#0c5132]" : "text-[#5e4200]"}>
+                  {order.payment.paid ? l({ en: "Paid", ar: "مدفوع" }) : l({ en: "Unpaid", ar: "غير مدفوع" })}
+                </span>
+                {order.payment.invoiceId && (
+                  <span className="text-[#616161]" dir="ltr">
+                    Invoice #{order.payment.invoiceId}
+                    {order.payment.invoiceUrl && (
+                      <> · <a href={order.payment.invoiceUrl} target="_blank" rel="noreferrer" className="underline hover:text-[#1a1a1a]">{l({ en: "Open link", ar: "فتح الرابط" })}</a></>
+                    )}
+                  </span>
+                )}
+              </div>
+            </div>
           </section>
 
           {!cancelled && order.total - order.refunds.reduce((a, r) => a + r.amount, 0) > 0 && (
@@ -176,7 +187,11 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
               {[...order.timeline].reverse().map((e, i) => (
                 <li key={i} className="flex gap-3 text-sm">
                   <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#1a1a1a]" />
-                  <span><span className="font-medium">{tlLabel(e.status)}</span><span className="block text-xs text-[#8a8a8a]">{fmt(e.at)}</span></span>
+                  <span>
+                    <span className="font-medium">{tlLabel(e.status)}</span>
+                    {e.note && <span className="block text-xs text-[#4a4a4a]">{e.note}</span>}
+                    <span className="block text-xs text-[#8a8a8a]">{fmt(e.at)}</span>
+                  </span>
                 </li>
               ))}
             </ol>
@@ -278,6 +293,7 @@ export default function OrdersPage() {
   const orders = useCatalogStore((s) => s.orders);
   const [filter, setFilter] = useState<OrderStatus | "all">("all");
   const [pay, setPay] = useState<"all" | "paid" | "unpaid">("all");
+  const [method, setMethod] = useState<"all" | PayMethod>("all");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -289,6 +305,7 @@ export default function OrdersPage() {
     (o) =>
       (filter === "all" || o.status === filter) &&
       (pay === "all" || (pay === "paid") === o.payment.paid) &&
+      (method === "all" || o.payment.method === method) &&
       (!needle || o.id.toLowerCase().includes(needle) || o.customer.name.toLowerCase().includes(needle) || o.customer.phone.includes(needle)),
   );
   const all = [...matched].sort((a, b) => (sort.key === "date" ? a.createdAt - b.createdAt : a.total - b.total) * sort.dir);
@@ -301,8 +318,8 @@ export default function OrdersPage() {
 
   const exportCsv = () =>
     downloadCsv("diwan-orders.csv", [
-      ["Order", "Date", "Customer", "Phone", "City", "Address", "Status", "Paid", "Courier", "Tracking", "Total (EGP)", "Items"],
-      ...all.map((o) => [o.id, new Date(o.createdAt).toISOString(), o.customer.name, o.customer.phone, o.customer.city, o.customer.address, o.status, o.payment.paid ? "yes" : "no", o.tracking.courier, o.tracking.number, o.total, o.lines.map((x) => `${x.name.en} ${x.variant.en} x${x.qty}`).join("; ")]),
+      ["Order", "Date", "Customer", "Phone", "City", "Address", "Status", "Payment Method", "Paid", "Courier", "Tracking", "Total (EGP)", "Items"],
+      ...all.map((o) => [o.id, new Date(o.createdAt).toISOString(), o.customer.name, o.customer.phone, o.customer.city, o.customer.address, o.status, payMethodLabel(o.payment, "en"), o.payment.paid ? "yes" : "no", o.tracking.courier, o.tracking.number, o.total, o.lines.map((x) => `${x.name.en} ${x.variant.en} x${x.qty}`).join("; ")]),
     ]);
 
   return (
@@ -314,7 +331,13 @@ export default function OrdersPage() {
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8a8a]" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={l({ en: "Search order, name or phone", ar: "ابحث بالطلب أو الاسم أو الهاتف" })} className={`${input} ps-9`} aria-label={l({ en: "Search orders", ar: "بحث في الطلبات" })} />
         </div>
-        <select value={pay} onChange={(e) => setPay(e.target.value as typeof pay)} className={`${input} !w-auto`} aria-label={l({ en: "Payment", ar: "الدفع" })}>
+        <select value={method} onChange={(e) => { setMethod(e.target.value as typeof method); setPage(1); }} className={`${input} !w-auto`} aria-label={l({ en: "Payment method", ar: "طريقة الدفع" })}>
+          <option value="all">{l({ en: "All methods", ar: "كل طرق الدفع" })}</option>
+          {PAY_METHODS.map((m) => (
+            <option key={m.id} value={m.id}>{l(m)}</option>
+          ))}
+        </select>
+        <select value={pay} onChange={(e) => { setPay(e.target.value as typeof pay); setPage(1); }} className={`${input} !w-auto`} aria-label={l({ en: "Payment", ar: "الدفع" })}>
           <option value="all">{l({ en: "All payments", ar: "كل المدفوعات" })}</option>
           <option value="paid">{l({ en: "Paid", ar: "مدفوع" })}</option>
           <option value="unpaid">{l({ en: "Unpaid", ar: "غير مدفوع" })}</option>
@@ -355,7 +378,16 @@ export default function OrdersPage() {
                   <td className="p-3 font-semibold"><bdi>{o.id}</bdi></td>
                   <td className="p-3 text-[#616161]">{fmt(o.createdAt)}</td>
                   <td className="p-3">{o.customer.name}</td>
-                  <td className="p-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${o.payment.paid ? "bg-[#cdfee1] text-[#0c5132]" : "bg-[#ececec] text-[#4a4a4a]"}`}>{o.payment.paid ? l({ en: "Paid", ar: "مدفوع" }) : l({ en: "Unpaid", ar: "غير مدفوع" })}</span></td>
+                  <td className="p-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-[#f0f0f0] px-2.5 py-1 text-xs font-medium text-[#303030]">
+                        <bdi>{payMethodLabel(o.payment, lang)}</bdi>
+                      </span>
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${o.payment.paid ? "bg-[#cdfee1] text-[#0c5132]" : "bg-[#ffeb78] text-[#5e4200]"}`}>
+                        {o.payment.paid ? l({ en: "Paid", ar: "مدفوع" }) : l({ en: "Unpaid", ar: "غير مدفوع" })}
+                      </span>
+                    </div>
+                  </td>
                   <td className="p-3"><Pill id={o.status} /></td>
                   <td className="p-3"><bdi>{money(o.total, lang)}</bdi></td>
                 </tr>

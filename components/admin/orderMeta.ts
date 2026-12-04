@@ -1,4 +1,22 @@
-import type { OrderStatus } from "@/store/useCatalogStore";
+import type { Order, OrderStatus, PayMethod } from "@/store/useCatalogStore";
+
+export const PAY_METHODS: { id: PayMethod; en: string; ar: string }[] = [
+  { id: "cod", en: "Cash on delivery", ar: "الدفع عند الاستلام" },
+  { id: "fawaterak", en: "Online (Fawaterak)", ar: "دفع إلكتروني (فواتيرك)" },
+  { id: "instapay", en: "Instapay", ar: "إنستاباي" },
+  { id: "wallet", en: "Mobile wallet", ar: "محفظة إلكترونية" },
+];
+
+/** Human-readable payment method for an order, including the exact Fawaterak channel (Visa, Fawry, Wallet, etc.) when available. */
+export function payMethodLabel(payment: Order["payment"], lang: "en" | "ar"): string {
+  if (payment.method === "fawaterak") {
+    const ch = payment.channel?.trim();
+    if (ch) return lang === "ar" ? `فواتيرك · ${ch}` : `Fawaterak · ${ch}`;
+    return lang === "ar" ? "دفع إلكتروني (فواتيرك)" : "Online (Fawaterak)";
+  }
+  const found = PAY_METHODS.find((m) => m.id === payment.method);
+  return found ? found[lang] : payment.method;
+}
 
 export const STATUSES: { id: OrderStatus; en: string; ar: string; cls: string }[] = [
   { id: "new", en: "New", ar: "جديد", cls: "bg-[#ffeb78] text-[#5e4200]" },

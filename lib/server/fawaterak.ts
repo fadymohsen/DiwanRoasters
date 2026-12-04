@@ -223,19 +223,32 @@ export async function markOrderPaidByGateway(lookup: {
     const found = rows[0];
     if (!found) return null;
     const lang: "en" | "ar" = found.order_lang === "ar" ? "ar" : "en";
-    if (found.paid) return { order: toOrder(found), justPaid: false, lang };
+    const via = lookup.via?.trim().slice(0, 80) || "";
+    if (found.paid) {
+      if (via && !found.gateway_method) {
+        const patched = (await c.query("UPDATE orders SET gateway_method = $2 WHERE id = $1 RETURNING *", [found.id, via])).rows[0];
+        return { order: toOrder(patched), justPaid: false, lang };
+      }
+      return { order: toOrder(found), justPaid: false, lang };
+    }
 
     const timeline = Array.isArray(found.timeline) ? [...found.timeline] : [];
-    timeline.push({ status: "paid", at: Date.now(), ...(lookup.via ? { note: `Fawaterak (${lookup.via})` } : { note: "Fawaterak" }) });
+    timeline.push({ status: "paid", at: Date.now(), note: via ? `Fawaterak (${via})` : "Fawaterak" });
     const updated = (
-      await c.query("UPDATE orders SET paid = true, timeline = $2 WHERE id = $1 RETURNING *", [found.id, JSON.stringify(timeline)])
+      await c.query(
+        "UPDATE orders SET paid = true, gateway_method = COALESCE(NULLIF($3, ''), gateway_method), timeline = $2 WHERE id = $1 RETURNING *",
+        [found.id, JSON.stringify(timeline), via],
+      )
     ).rows[0];
     return { order: toOrder(updated), justPaid: true, lang };
   });
 }
 
 /** Append an informational gateway event (failed / expired / refunded) to an order's timeline. */
-export async function appendGatewayNote(lookup: { orderId?: string; invoiceId?: string; invoiceKey?: string }, note: string) {
+export async function appendGatewayNote(
+  lookup: { orderId?: string; invoiceId?: string; invoiceKey?: string; via?: string },
+  note: string,
+) {
   await tx(async (c) => {
     const rows = lookup.orderId
       ? (await c.query("SELECT * FROM orders WHERE id = $1 FOR UPDATE", [lookup.orderId])).rows
@@ -246,8 +259,12 @@ export async function appendGatewayNote(lookup: { orderId?: string; invoiceId?: 
           : [];
     const found = rows[0];
     if (!found) return;
+    const via = lookup.via?.trim().slice(0, 80) || "";
     const timeline = Array.isArray(found.timeline) ? [...found.timeline] : [];
     timeline.push({ status: "note", at: Date.now(), note: note.slice(0, 280) });
-    await c.query("UPDATE orders SET timeline = $2 WHERE id = $1", [found.id, JSON.stringify(timeline)]);
+    await c.query(
+      "UPDATE orders SET gateway_method = COALESCE(NULLIF($3, ''), gateway_method), timeline = $2 WHERE id = $1",
+      [found.id, JSON.stringify(timeline), via],
+    );
   });
 }
