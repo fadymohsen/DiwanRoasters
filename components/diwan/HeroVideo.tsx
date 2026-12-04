@@ -28,6 +28,8 @@ export default function HeroVideo() {
     if (!v) return;
     const phone = window.matchMedia("(max-width: 767px)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // React sets no muted attribute in the HTML, and Safari only autoplays a muted video
+    v.muted = true;
     v.src = phone ? "/video/hero-m.mp4" : "/video/hero.mp4";
 
     if (reduced) {
@@ -36,21 +38,32 @@ export default function HeroVideo() {
       return;
     }
 
-    v.play().catch(() => {});
+    let onScreen = true;
+    const play = () => { if (onScreen && !document.hidden && v.paused) v.play().catch(() => {}); };
+    play();
+    // iPhone Low Power Mode and some in-app browsers refuse autoplay; the first touch is allowed to start it
+    const gestures = ["touchend", "click", "keydown"] as const;
+    gestures.forEach((g) => window.addEventListener(g, play, { passive: true }));
     // one full pass from the first frame; afterwards it repeats from the dissolve, so there is no visible cut
     const loop = window.setInterval(() => {
       if (v.duration && v.currentTime >= v.duration - 1.2 / FPS) v.currentTime = LOOP_FRAME / FPS;
     }, 30);
 
+    // throttled timers (low power) can miss the jump above and leave the video stopped on its last frame
+    const onEnded = () => { v.currentTime = LOOP_FRAME / FPS; play(); };
+    v.addEventListener("ended", onEnded);
+
     // save battery: pause while the hero is off screen or the tab is hidden
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !document.hidden) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.05 });
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) play(); else v.pause(); }, { threshold: 0.05 });
     if (section.current) io.observe(section.current);
-    const onVis = () => { if (document.hidden) v.pause(); };
+    const onVis = () => { if (document.hidden) v.pause(); else play(); };
     document.addEventListener("visibilitychange", onVis);
 
     return () => {
       window.clearInterval(loop);
       io.disconnect();
+      v.removeEventListener("ended", onEnded);
+      gestures.forEach((g) => window.removeEventListener(g, play));
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);

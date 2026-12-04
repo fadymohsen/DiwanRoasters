@@ -100,6 +100,11 @@ function BrewVideo({ src, label }: { src: string; label: string }) {
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    v.muted = true; // Safari checks this before it lets a video start by itself
+    // refused autoplay (iPhone Low Power Mode, some in-app browsers): the next touch starts it
+    const retry = () => { if (visible.current && !still() && !document.hidden && v.paused && v.getAttribute("src")) v.play().catch(() => {}); };
+    const events = ["touchend", "click", "keydown", "visibilitychange"] as const;
+    events.forEach((n) => document.addEventListener(n, retry, { passive: true }));
     const io = new IntersectionObserver(([e]) => {
       visible.current = e.isIntersecting;
       if (e.isIntersecting) {
@@ -108,7 +113,10 @@ function BrewVideo({ src, label }: { src: string; label: string }) {
       } else v.pause();
     }, { rootMargin: "200px", threshold: 0.25 });
     io.observe(v);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      events.forEach((n) => document.removeEventListener(n, retry));
+    };
   }, [src]);
 
   return (
