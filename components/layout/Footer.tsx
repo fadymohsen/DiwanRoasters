@@ -97,6 +97,10 @@ export default function Footer() {
             <li><Link href="/cancellation-policy" className="hover:text-sandy transition">{l({ en: "Cancellation Policy", ar: "سياسة الإلغاء" })}</Link></li>
             <li><Link href="/shipping-policy" className="hover:text-sandy transition">{l({ en: "Shipping & Delivery Policy", ar: "سياسة الشحن والتوصيل" })}</Link></li>
           </ul>
+          <p className="mt-4 text-center text-xs text-sandy/40">
+            {l({ en: "Powered by", ar: "مشغّل بواسطة" })}{" "}
+            <a href="https://veliq.co" target="_blank" rel="noreferrer" className="hover:text-sandy transition">VELIQ</a>
+          </p>
         </div>
       </div>
     </footer>
