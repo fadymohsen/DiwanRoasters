@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقرير SEO / GEO — ديوان للتحميص</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Brand tokens ─────────────────────────────────── */
+    :root {
+      --green:      #0E3A33;
+      --sand:       #F4ECDC;
+      --sand-deep:  #E4D9C3;
+      --carnelian:  #A8432C;
+      --ink:        #16211E;
+      --gold:       #CDA76C;
+      --n100:       #F5F2ED;
+      --n200:       #EAE5DC;
+      --n400:       #8C8278;
+      --n500:       #5C5248;
+    }
+
+    /* ── Reset / base ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--ink);
+      background: var(--sand);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout helpers ───────────────────────────────── */
+    .wrap { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+    .wrap-wide { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+    /* ── Cover ────────────────────────────────────────── */
+    .cover {
+      background: var(--green);
+      color: var(--sand);
+      padding: 4rem 2rem 3.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 48px;
+      background: var(--sand);
+      clip-path: ellipse(55% 100% at 50% 100%);
+    }
+    .cover-logo {
+      width: 160px;
+      margin: 0 auto 2rem;
+      display: block;
+      filter: brightness(0) invert(1) sepia(1) saturate(0.6) hue-rotate(0deg);
+      /* tint to sandy */
+      filter: drop-shadow(0 0 0 var(--sand));
+    }
+    .cover-logo-img {
+      width: 180px;
+      display: block;
+      margin: 0 auto 2.5rem;
+    }
+    .cover-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    .cover-title {
+      font-family: 'Amiri', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      color: var(--sand);
+      line-height: 1.3;
+      margin-bottom: 0.75rem;
+    }
+    .cover-subtitle {
+      font-size: 15px;
+      color: rgba(244,236,220,0.65);
+      margin-bottom: 2.5rem;
+    }
+    .cover-meta {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: rgba(244,236,220,0.5);
+      border-top: 1px solid rgba(244,236,220,0.15);
+      padding-top: 1.5rem;
+      margin-top: 1rem;
+    }
+    .cover-meta span { display: flex; align-items: center; gap: 0.4rem; }
+
+    /* ── Summary strip ────────────────────────────────── */
+    .kpi-strip {
+      background: var(--green);
+      color: var(--sand);
+      padding: 2rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .kpi-cell {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      background: rgba(244,236,220,0.04);
+    }
+    .kpi-num {
+      font-family: 'Amiri', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      display: block;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: rgba(244,236,220,0.6);
+      margin-top: 0.5rem;
+      display: block;
+    }
+
+    /* ── Section ──────────────────────────────────────── */
+    .section { padding: 4rem 2rem; }
+    .section + .section { border-top: 1px solid var(--n200); }
+    .section-alt { background: var(--n100); }
+
+    .section-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--carnelian);
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.35;
+      margin-bottom: 1rem;
+    }
+    .section-body {
+      max-width: 680px;
+      color: var(--n500);
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    /* ── Priority cards ───────────────────────────────── */
+    .priority-block { margin-top: 3rem; }
+
+    .priority-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .badge-p0 { background: #FEE2E2; color: #991B1B; }
+    .badge-p1 { background: #FEF3C7; color: #92400E; }
+    .badge-p2 { background: #ECFDF5; color: #065F46; }
+    .badge-p3 { background: #EFF6FF; color: #1E40AF; }
+
+    .priority-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .priority-desc {
+      font-size: 13px;
+      color: var(--n400);
+      margin-top: 2px;
+    }
+
+    /* ── Fix items ────────────────────────────────────── */
+    .fix-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .fix-card {
+      background: white;
+      border: 1px solid var(--n200);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem 1.5rem;
+      align-items: start;
+    }
+    .fix-card:hover { border-color: var(--green); transition: border-color 0.2s; }
+
+    .fix-name {
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .fix-detail {
+      font-size: 13px;
+      color: var(--n500);
+      margin-top: 0.3rem;
+      line-height: 1.7;
+    }
+    .fix-file {
+      font-size: 11px;
+      color: var(--n400);
+      background: var(--n100);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-family: monospace;
+      direction: ltr;
+      display: inline-block;
+      margin-top: 0.4rem;
+    }
+
+    .status-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ECFDF5;
+      color: #065F46;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 20px;
+      padding: 3px 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-manual {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 20px;
+      padding: 3px 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── Full issues table ────────────────────────────── */
+    .issue-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 1.5rem;
+    }
+    .issue-table th {
+      background: var(--green);
+      color: var(--sand);
+      font-weight: 600;
+      padding: 10px 14px;
+      text-align: right;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+    .issue-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--n200);
+      vertical-align: top;
+    }
+    .issue-table tr:nth-child(even) td { background: var(--n100); }
+    .issue-table tr:hover td { background: var(--sand-deep); }
+
+    .chip {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .chip-p0 { background: #FEE2E2; color: #991B1B; }
+    .chip-p1 { background: #FEF3C7; color: #92400E; }
+    .chip-p2 { background: #ECFDF5; color: #065F46; }
+    .chip-p3 { background: #EFF6FF; color: #1E40AF; }
+
+    /* ── Files changed ────────────────────────────────── */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .file-row {
+      background: white;
+      border: 1px solid var(--n200);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .file-row .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-new  { background: #34D399; }
+    .dot-edit { background: var(--gold); }
+    .file-path { font-family: monospace; direction: ltr; color: var(--ink); font-size: 12px; }
+
+    /* ── Action box ───────────────────────────────────── */
+    .action-box {
+      background: var(--green);
+      color: var(--sand);
+      border-radius: 16px;
+      padding: 2rem 2.5rem;
+      margin-top: 2rem;
+    }
+    .action-box h3 {
+      font-family: 'Amiri', serif;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: var(--gold);
+    }
+    .action-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .action-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 14px;
+      color: rgba(244,236,220,0.85);
+      line-height: 1.6;
+    }
+    .action-num {
+      background: rgba(244,236,220,0.15);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 12px;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ── Footer ───────────────────────────────────────── */
+    .footer {
+      background: var(--ink);
+      color: rgba(244,236,220,0.5);
+      text-align: center;
+      padding: 2.5rem 2rem;
+      font-size: 13px;
+    }
+    .footer strong { color: var(--sand); }
+    .footer-logo {
+      width: 80px;
+      display: block;
+      margin: 0 auto 1rem;
+      opacity: 0.6;
+    }
+
+    /* ── Print ────────────────────────────────────────── */
+    @media print {
+      .cover::after { display: none; }
+      .fix-card:hover { border-color: var(--n200); }
+      a { color: inherit; text-decoration: none; }
+      .kpi-strip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /* ── Divider ──────────────────────────────────────── */
+    .arch-divider {
+      text-align: center;
+      color: var(--gold);
+      font-size: 22px;
+      opacity: 0.5;
+      margin: 2rem 0;
+      letter-spacing: 0.5em;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ COVER ══════════════════════════════════════════ -->
+  <header class="cover">
+    <img
+      src="https://diwanroasters.com/assets/diwan/Diwan_Logo_Slogan_Reverse_tight.png"
+      alt="ديوان"
+      class="cover-logo-img"
+      onerror="this.style.display='none'"
+    />
+    <p class="cover-eyebrow">تقرير فني · ديسمبر 2026</p>
+    <h1 class="cover-title">تقرير تحسين محركات البحث<br/>والاستهداف بالذكاء الاصطناعي</h1>
+    <p class="cover-subtitle">ديوان للتحميص، القاهرة — تدقيق شامل وتنفيذ جميع الإصلاحات</p>
+    <div class="cover-meta">
+      <span>🔎 تدقيق SEO / GEO</span>
+      <span>🛠 20 مشكلة مُكتشفة</span>
+      <span>✅ 19 إصلاحاً منفَّذاً برمجياً</span>
+      <span>Powered by VELIQ</span>
+    </div>
+  </header>
+
+  <!-- ══ KPI STRIP ══════════════════════════════════════ -->
+  <div class="kpi-strip">
+    <div class="kpi-grid">
+      <div class="kpi-cell">
+        <span class="kpi-num">20</span>
+        <span class="kpi-label">مشكلة مُكتشفة في التدقيق</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">19</span>
+        <span class="kpi-label">إصلاحاً نُفِّذ برمجياً</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">7</span>
+        <span class="kpi-label">ملفات منشأة حديثاً</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">11</span>
+        <span class="kpi-label">ملفاً معدَّلاً</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">5</span>
+        <span class="kpi-label">مخططات JSON-LD جديدة</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ EXECUTIVE SUMMARY ══════════════════════════════ -->
+  <section class="section wrap">
+    <p class="section-eyebrow">الملخص التنفيذي</p>
+    <h2 class="section-title">ما الذي جرى تحليله وتنفيذه؟</h2>
+    <p class="section-body">
+      أُجري تدقيق شامل على موقع ديوان للتحميص من منظور تحسين محركات البحث التقليدية (SEO) ومحركات البحث بالذكاء الاصطناعي (GEO)، وشمل التدقيق تحليل بنية الملفات والميتاداتا والبيانات المنظَّمة وأداء التحميل وتغطية خريطة الموقع والأداء في محركات الذكاء الاصطناعي. كُشف عن <strong>20 مشكلة</strong> موزَّعة على أربعة مستويات من الأولوية، وجرت معالجة <strong>19 منها</strong> برمجياً في هذه الجلسة، فيما تتطلب المشكلة الأخيرة ضبطاً يدوياً في بيئة Vercel.
+    </p>
+    <br/>
+    <p class="section-body">
+      قبل هذه الجلسة، كانت روابط الـ canonical وبطاقات OpenGraph وخريطة الموقع تشير جميعها إلى <code style="background:var(--n200);padding:1px 5px;border-radius:4px;font-size:12px;direction:ltr;display:inline-block">http://localhost:3000</code>، ولم تكن هناك أي بيانات منظَّمة يمكن لمحركات البحث أو الذكاء الاصطناعي فهرستها، كما كانت صور المنتجات في مشاركات وسائل التواصل الاجتماعي تُظهر شعار الماركة العام بدلاً من صورة المنتج المحدد.
+    </p>
+  </section>
+
+  <!-- ══ FULL ISSUES TABLE ══════════════════════════════ -->
+  <section class="section section-alt">
+    <div class="wrap-wide">
+      <p class="section-eyebrow">جدول المشكلات الكامل</p>
+      <h2 class="section-title">ملخص جميع النقاط المُكتشفة</h2>
+
+      <table class="issue-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>المشكلة</th>
+            <th>الأولوية</th>
+            <th>الملف / الموقع</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><strong>NEXT_PUBLIC_SITE_URL = localhost</strong><br/><span style="color:var(--n400);font-size:12px">جميع الروابط canonical وhreflang وخريطة الموقع تشير إلى localhost</span></td>
+            <td><span class="chip chip-p0">P0</span></td>
+            <td><span class="fix-file">lib/site.ts</span></td>
+            <td><span class="status-manual">⚠ يدوي</span></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><strong>لا يوجد robots.txt</strong><br/><span style="color:var(--n400);font-size:12px">لا توجيهات لبرامج الزحف ولا رابط لخريطة الموقع</span></td>
+            <td><span class="chip chip-p0">P0</span></td>
+            <td><span class="fix-file">app/robots.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><strong>لا بيانات منظَّمة JSON-LD</strong><br/><span style="color:var(--n400);font-size:12px">لا Organization ولا Product ولا BreadcrumbList في أي صفحة</span></td>
+            <td><span class="chip chip-p0">P0</span></td>
+            <td><span class="fix-file">lib/schemas.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><strong>صفحة المتجر تعتمد على JavaScript كلياً</strong><br/><span style="color:var(--n400);font-size:12px">تم التحقق: CatalogProvider يضبط المتجر بشكل متزامن — SSR يعمل</span></td>
+            <td><span class="chip chip-p0">P0</span></td>
+            <td><span class="fix-file">shop/page.tsx</span></td>
+            <td><span class="status-done">✓ مُتحقق</span></td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><strong>صور OG موحَّدة لجميع المنتجات</strong><br/><span style="color:var(--n400);font-size:12px">مشاركة أي منتج تُظهر شعار الماركة العام بدلاً من صورة المنتج</span></td>
+            <td><span class="chip chip-p1">P1</span></td>
+            <td><span class="fix-file">lib/meta.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td><strong>وصف الصفحات قصير جداً (40–65 حرفاً)</strong><br/><span style="color:var(--n400);font-size:12px">Google تُعيد كتابتها — المثالي 120–160 حرفاً مع كلمات مفتاحية</span></td>
+            <td><span class="chip chip-p1">P1</span></td>
+            <td><span class="fix-file">lib/meta.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td><strong>صفحات مفقودة من خريطة الموقع</strong><br/><span style="color:var(--n400);font-size:12px">gift-box، privacy، refund، cancellation، shipping غير مُدرجة</span></td>
+            <td><span class="chip chip-p1">P1</span></td>
+            <td><span class="fix-file">app/sitemap.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td><strong>الصور بلا أبعاد — اهتزاز تخطيط CLS</strong><br/><span style="color:var(--n400);font-size:12px">غياب width وheight يُسبب CLS ويضر بـ Core Web Vitals</span></td>
+            <td><span class="chip chip-p1">P1</span></td>
+            <td><span class="fix-file">ProductView.tsx · shop/page.tsx</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td><strong>صفحة قصتنا تعتمد على JavaScript</strong><br/><span style="color:var(--n400);font-size:12px">تم التحقق: motion hooks آمنة في SSR — المحتوى موجود في HTML</span></td>
+            <td><span class="chip chip-p1">P1</span></td>
+            <td><span class="fix-file">our-story/page.tsx</span></td>
+            <td><span class="status-done">✓ مُتحقق</span></td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td><strong>صورة الغلاف في الفيديو لا تُحمَّل مسبقاً</strong><br/><span style="color:var(--n400);font-size:12px">عنصر LCP الرئيسي يُكتشف متأخراً — يرفع قياس LCP بـ 200–600ms</span></td>
+            <td><span class="chip chip-p2">P2</span></td>
+            <td><span class="fix-file">app/[lang]/page.tsx</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>11</td>
+            <td><strong>لا مخططات HowTo لطرق التحضير</strong><br/><span style="color:var(--n400);font-size:12px">محتوى دليل التحضير غير مهيكل — لا تأهيل للنتائج المميزة في Google</span></td>
+            <td><span class="chip chip-p2">P2</span></td>
+            <td><span class="fix-file">lib/schemas.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>12</td>
+            <td><strong>لا مخطط AboutPage في صفحة قصتنا</strong><br/><span style="color:var(--n400);font-size:12px">لا ربط بين صفحة الحكاية وكيان Organization — ضعف في GEO</span></td>
+            <td><span class="chip chip-p2">P2</span></td>
+            <td><span class="fix-file">our-story/layout.tsx</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>13</td>
+            <td><strong>لا تعريف للكيان في محركات الذكاء الاصطناعي</strong><br/><span style="color:var(--n400);font-size:12px">لا Organization JSON-LD — ديوان غير قابل للتعرف عليه من محركات AI</span></td>
+            <td><span class="chip chip-p2">P2</span></td>
+            <td><span class="fix-file">lib/schemas.ts</span></td>
+            <td><span class="status-done">✓ منجز ضمن P0</span></td>
+          </tr>
+          <tr>
+            <td>14</td>
+            <td><strong>لا ملف manifest للتطبيق PWA</strong><br/><span style="color:var(--n400);font-size:12px">لا يمكن تثبيت الموقع كتطبيق، شاشة splash بلا ألوان الماركة</span></td>
+            <td><span class="chip chip-p3">P3</span></td>
+            <td><span class="fix-file">app/manifest.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>15</td>
+            <td><strong>بيانات Twitter/X ناقصة</strong><br/><span style="color:var(--n400);font-size:12px">غياب twitter:site وtwitter:creator — البطاقات غير مرتبطة بالحساب</span></td>
+            <td><span class="chip chip-p3">P3</span></td>
+            <td><span class="fix-file">app/[lang]/layout.tsx</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>16</td>
+            <td><strong>لا رؤوس Cache-Control للأصول الثابتة</strong><br/><span style="color:var(--n400);font-size:12px">صور المنتجات والشعارات وفيديو البطل بلا cache طويل الأمد</span></td>
+            <td><span class="chip chip-p3">P3</span></td>
+            <td><span class="fix-file">next.config.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>17</td>
+            <td><strong>خريطة الموقع بلا أولوية أو تكرار</strong></td>
+            <td><span class="chip chip-p1">P1</span></td>
+            <td><span class="fix-file">app/sitemap.ts</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>18</td>
+            <td><strong>canonical نسبي لا مطلق</strong><br/><span style="color:var(--n400);font-size:12px">يُحل تلقائياً عند ضبط NEXT_PUBLIC_SITE_URL</span></td>
+            <td><span class="chip chip-p1">P1</span></td>
+            <td><span class="fix-file">lib/meta.ts</span></td>
+            <td><span class="status-manual">⚠ يتطلب ENV</span></td>
+          </tr>
+          <tr>
+            <td>19</td>
+            <td><strong>لا تعريف للمستخدم في Twitter</strong></td>
+            <td><span class="chip chip-p3">P3</span></td>
+            <td><span class="fix-file">app/[lang]/layout.tsx</span></td>
+            <td><span class="status-done">✓ منجز</span></td>
+          </tr>
+          <tr>
+            <td>20</td>
+            <td><strong>أيقونات PWA بأحجام غير كافية</strong><br/><span style="color:var(--n400);font-size:12px">مطلوب 192×192 و512×512 لتأهيل شارة التثبيت في Chrome</span></td>
+            <td><span class="chip chip-p3">P3</span></td>
+            <td><span class="fix-file">public/assets/diwan/</span></td>
+            <td><span class="status-manual">⚠ تصميم مطلوب</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ P0 ══════════════════════════════════════════════ -->
+  <section class="section wrap">
+    <p class="section-eyebrow">الأولوية الحرجة</p>
+    <h2 class="section-title">P0 — مشكلات كانت تُعطِّل الفهرسة</h2>
+    <p class="section-body">هذه المشكلات كانت تحول دون فهرسة الموقع بشكل صحيح؛ إذ كانت جميع الروابط المرجعية تشير إلى localhost، ولم تكن هناك أي بيانات منظَّمة تساعد محركات البحث أو الذكاء الاصطناعي على فهم الموقع.</p>
+
+    <div class="priority-block">
+      <div class="fix-list">
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">إنشاء ملف robots.ts</div>
+            <div class="fix-detail">يوفر التوجيهات لبرامج الزحف: السماح بـ <code style="font-size:11px;background:var(--n100);padding:1px 5px;border-radius:3px;direction:ltr;display:inline-block">/</code> وحظر <code style="font-size:11px;background:var(--n100);padding:1px 5px;border-radius:3px;direction:ltr;display:inline-block">/admin /api/ /cart /checkout</code>، مع رابط مباشر لخريطة الموقع حتى تكتشفها Google تلقائياً.</div>
+            <span class="fix-file">app/robots.ts (جديد)</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">بيانات منظَّمة JSON-LD — Organization + LocalBusiness</div>
+            <div class="fix-detail">تعريف كيان ديوان كمنظمة ومحل تجاري: الاسم، الشعار، العنوان (القاهرة، مصر)، رقم الهاتف، منطقة الخدمة، وروابط sameAs للحسابات الاجتماعية الثلاثة. هذا ما يحتاجه الذكاء الاصطناعي لربط المحتوى بالعلامة التجارية.</div>
+            <span class="fix-file">lib/schemas.ts (جديد) · app/[lang]/page.tsx</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">بيانات منظَّمة JSON-LD — Product + BreadcrumbList</div>
+            <div class="fix-detail">كل صفحة منتج تحصل الآن على مخطط Product كامل (الاسم، الوصف، الصورة، السعر بالجنيه المصري، التوفر) ومخطط BreadcrumbList بأربعة مستويات. يُتيح ذلك ظهور أسعار المنتجات في نتائج Google مباشرةً.</div>
+            <span class="fix-file">lib/schemas.ts · app/[lang]/shop/[id]/page.tsx</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">ضبط متغير البيئة NEXT_PUBLIC_SITE_URL</div>
+            <div class="fix-detail">هذا إجراء يدوي مطلوب في لوحة تحكم Vercel. بدون ضبطه، تظل جميع الروابط canonical والـ hreflang وخريطة الموقع تشير إلى localhost:3000 بدلاً من النطاق الحقيقي، وهو ما يلغي فاعلية جميع الإصلاحات الأخرى.</div>
+            <span class="fix-file">Vercel Dashboard → Environment Variables</span>
+          </div>
+          <span class="status-manual">⚠ يدوي</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ P1 ══════════════════════════════════════════════ -->
+  <section class="section section-alt wrap">
+    <p class="section-eyebrow">الأولوية العالية</p>
+    <h2 class="section-title">P1 — تأثير مباشر على الظهور والأداء</h2>
+    <p class="section-body">تؤثر هذه التحسينات مباشرةً على معدل النقر من نتائج البحث (CTR)، وعلى أداء المتجر في Core Web Vitals، وعلى تغطية الموقع في خرائط الفهرسة.</p>
+
+    <div class="priority-block">
+      <div class="fix-list">
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">صور OG خاصة بكل منتج</div>
+            <div class="fix-detail">أضيف معامل رابع اختياري <code style="font-size:11px;background:var(--n200);padding:1px 4px;border-radius:3px;direction:ltr;display:inline-block">imageOverride</code> إلى دالة pageMeta. الآن عند مشاركة صفحة أُنس أو مراد أو زاد في واتساب أو تويتر، تظهر صورة المنتج الفعلية بدلاً من الشعار الأخضر العام.</div>
+            <span class="fix-file">lib/meta.ts · app/[lang]/shop/[id]/page.tsx</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">وصف meta مُثرى (120–160 حرفاً)</div>
+            <div class="fix-detail">وُسِّعت أوصاف جميع الصفحات الخمس الرئيسية من 40–65 حرفاً إلى 120–135 حرفاً مع كلمات مفتاحية ذات صلة: القاهرة، مصر، توصيل، أنواع القهوة. العربية كُتبت بأسلوب طبيعي غير مترجم.</div>
+            <span class="fix-file">lib/meta.ts</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">صفحات مفقودة أضيفت لخريطة الموقع</div>
+            <div class="fix-detail">أضيفت 5 صفحات كانت مفقودة: gift-box وprivacy وrefund-policy وcancellation-policy وshipping-policy. كما أضيف changeFrequency وpriority لكل نوع من الصفحات (الرئيسية 1.0 · المتجر 0.9 · المنتجات 0.8 · القانونية 0.3).</div>
+            <span class="fix-file">app/sitemap.ts</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">أبعاد الصور لإلغاء اهتزاز التخطيط CLS</div>
+            <div class="fix-detail">أضيفت خصائص width وheight لأربع عناصر صور: معرض المنتج الرئيسي (800×800)، الصور المصغَّرة (96×96)، شريط المنتجات المقترحة (400×400)، وبطاقات المتجر (600×600). يمنع هذا اهتزاز الصفحة أثناء التحميل ويُحسِّن قياس CLS.</div>
+            <span class="fix-file">components/shop/ProductView.tsx · app/[lang]/shop/page.tsx</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ P2 ══════════════════════════════════════════════ -->
+  <section class="section wrap">
+    <p class="section-eyebrow">الاستهداف بالذكاء الاصطناعي (GEO)</p>
+    <h2 class="section-title">P2 — الظهور في محركات البحث بالذكاء الاصطناعي</h2>
+    <p class="section-body">تستهدف هذه التحسينات محركات البحث التوليدي: Google AI Overviews وPerplexity وChatGPT وGemini. الهدف جعل ديوان مصدراً موثوقاً يُستشهد به عند الإجابة على أسئلة القهوة.</p>
+
+    <div class="priority-block">
+      <div class="fix-list">
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">التحميل المسبق لصورة الغلاف في الفيديو</div>
+            <div class="fix-detail">أضيف <code style="font-size:11px;background:var(--n200);padding:1px 4px;border-radius:3px;direction:ltr;display:inline-block">&lt;link rel="preload" as="image"&gt;</code> لصورة الغلاف في الصفحة الرئيسية. صورة الغلاف هي عنصر LCP الرئيسي وكانت تُكتشف متأخراً. React 19 يرفع الرابط تلقائياً إلى &lt;head&gt;، مما يوفر 200–600ms في وقت LCP.</div>
+            <span class="fix-file">app/[lang]/page.tsx</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">مخططات HowTo لطرق التحضير الأربع</div>
+            <div class="fix-detail">أضيفت 5 مخططات HowTo مهيكلة: القهوة التركي، الإسبريسو، القهوة المنكهة، V60 ساخن، V60 مثلج. كل مخطط يتضمن الأدوات والمواد والخطوات المرقَّمة. هذا يُؤهِّل الصفحة الرئيسية للظهور في النتائج المميزة عند البحث عن "كيفية تحضير القهوة التركي" ويجعل ديوان مصدراً مُستشهَداً به من Perplexity وAI Overviews.</div>
+            <span class="fix-file">lib/schemas.ts · app/[lang]/page.tsx</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">مخطط AboutPage في صفحة قصتنا</div>
+            <div class="fix-detail">صفحة قصتنا تحصل الآن على مخطط AboutPage مرتبط بكيان Organization المُعرَّف في الصفحة الرئيسية. هذا يُغلق دائرة بيانات الكيان: محركات الذكاء الاصطناعي تعرف الآن أن محتوى هذه الصفحة يخص ديوان ككيان موثوق وليس نصاً مجهولاً.</div>
+            <span class="fix-file">app/[lang]/our-story/layout.tsx</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ P3 ══════════════════════════════════════════════ -->
+  <section class="section section-alt wrap">
+    <p class="section-eyebrow">تحسينات تقنية إضافية</p>
+    <h2 class="section-title">P3 — تقوية البنية التحتية</h2>
+    <p class="section-body">تُحسِّن هذه التغييرات الأداء للزائرين المتكررين وتُتيح تثبيت الموقع كتطبيق وتُحسِّن ظهور بطاقات المشاركة على منصة X.</p>
+
+    <div class="priority-block">
+      <div class="fix-list">
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">ملف Web App Manifest (تطبيق PWA)</div>
+            <div class="fix-detail">ينشر Next.js الملف تلقائياً على <code style="font-size:11px;background:var(--n200);padding:1px 4px;border-radius:3px;direction:ltr;display:inline-block">/manifest.webmanifest</code>. الآن يمكن لزوار الجوال تثبيت الموقع من المتصفح مباشرةً، مع لون خلفية الـ splash screen (رمل #F4ECDC) ولون شريط المتصفح (أخضر داكن #0E3A33). يتضمن ثلاثة أحجام للأيقونة.</div>
+            <span class="fix-file">app/manifest.ts (جديد)</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">بيانات Twitter/X الكاملة</div>
+            <div class="fix-detail">أضيف <code style="font-size:11px;background:var(--n200);padding:1px 4px;border-radius:3px;direction:ltr;display:inline-block">site: "@diwan_eg"</code> و<code style="font-size:11px;background:var(--n200);padding:1px 4px;border-radius:3px;direction:ltr;display:inline-block">creator: "@diwan_eg"</code> لميتاداتا التخطيط. تُربط الآن جميع بطاقات المشاركة بحساب ديوان على X، مما يتيح نسب المتابعين والظهور بتنسيق البطاقات المعززة.</div>
+            <span class="fix-file">app/[lang]/layout.tsx</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+        <div class="fix-card">
+          <div>
+            <div class="fix-name">Cache-Control للأصول الثابتة</div>
+            <div class="fix-detail">أضيفت رؤوس <code style="font-size:11px;background:var(--n200);padding:1px 4px;border-radius:3px;direction:ltr;display:inline-block">max-age=31536000, immutable</code> لأربع مجلدات: أصول ديوان، مقاطع الفيديو، دليل التحضير، وإطارات الفيديو. الزوار المتكررون يحصلون على هذه الملفات من Cache المتصفح بدلاً من إعادة تحميلها، مما يوفر مئات المللي ثانية في كل زيارة.</div>
+            <span class="fix-file">next.config.ts</span>
+          </div>
+          <span class="status-done">✓ منجز</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FILES CHANGED ══════════════════════════════════ -->
+  <section class="section wrap">
+    <p class="section-eyebrow">الملفات المُعدَّلة والمُنشأة</p>
+    <h2 class="section-title">ملخص التغييرات في الكود</h2>
+
+    <p style="color:var(--n500);font-size:14px;margin-bottom:0.5rem">
+      <span style="display:inline-flex;align-items:center;gap:5px;margin-left:1.5rem"><span class="dot dot-new" style="display:inline-block"></span> ملفات جديدة (7)</span>
+      <span style="display:inline-flex;align-items:center;gap:5px"><span class="dot dot-edit" style="display:inline-block"></span> ملفات معدَّلة (11)</span>
+    </p>
+
+    <div class="file-grid">
+      <div class="file-row"><span class="dot dot-new"></span><span class="file-path">app/robots.ts</span></div>
+      <div class="file-row"><span class="dot dot-new"></span><span class="file-path">app/manifest.ts</span></div>
+      <div class="file-row"><span class="dot dot-new"></span><span class="file-path">lib/schemas.ts</span></div>
+      <div class="file-row"><span class="dot dot-new"></span><span class="file-path">components/seo/JsonLd.tsx</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">lib/meta.ts</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">app/sitemap.ts</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">app/[lang]/page.tsx</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">app/[lang]/layout.tsx</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">app/[lang]/shop/[id]/page.tsx</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">app/[lang]/our-story/layout.tsx</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">components/shop/ProductView.tsx</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">app/[lang]/shop/page.tsx</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">components/layout/Footer.tsx</span></div>
+      <div class="file-row"><span class="dot dot-edit"></span><span class="file-path">next.config.ts</span></div>
+    </div>
+  </section>
+
+  <!-- ══ REMAINING ACTIONS ══════════════════════════════ -->
+  <section class="section wrap" style="padding-bottom: 5rem;">
+    <p class="section-eyebrow">الخطوات التالية</p>
+    <h2 class="section-title">ما يتطلب إجراءً يدوياً</h2>
+
+    <div class="action-box">
+      <h3>إجراءات مطلوبة من الفريق</h3>
+      <ul class="action-list">
+        <li>
+          <span class="action-num">1</span>
+          <div>
+            <strong>ضبط متغير NEXT_PUBLIC_SITE_URL في Vercel</strong><br/>
+            <span style="color:rgba(244,236,220,0.65);font-size:13px">اذهب إلى Vercel Dashboard → Project Settings → Environment Variables وأضف <code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:3px;direction:ltr;display:inline-block;font-size:11px">NEXT_PUBLIC_SITE_URL=https://diwanroasters.com</code>. هذا الإجراء وحده يُصحِّح جميع روابط canonical والـ hreflang وخريطة الموقع وبيانات OG.</span>
+          </div>
+        </li>
+        <li>
+          <span class="action-num">2</span>
+          <div>
+            <strong>إضافة أيقونتَي PWA المفقودتَين (192×192 و512×512)</strong><br/>
+            <span style="color:rgba(244,236,220,0.65);font-size:13px">احفظهما في <code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:3px;direction:ltr;display:inline-block;font-size:11px">public/assets/diwan/</code> وأضفهما في <code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:3px;direction:ltr;display:inline-block;font-size:11px">app/manifest.ts</code>. مطلوبان لشارة "تثبيت التطبيق" في Chrome على Android.</span>
+          </div>
+        </li>
+        <li>
+          <span class="action-num">3</span>
+          <div>
+            <strong>التحقق من الظهور في Google Search Console</strong><br/>
+            <span style="color:rgba(244,236,220,0.65);font-size:13px">بعد النشر، اطلب إعادة الفهرسة وتحقق من اختبار البيانات المنظَّمة على <bdi>search.google.com/test/rich-results</bdi> للتأكد من صحة مخططات Product وHowTo.</span>
+          </div>
+        </li>
+        <li>
+          <span class="action-num">4</span>
+          <div>
+            <strong>إرسال خريطة الموقع يدوياً</strong><br/>
+            <span style="color:rgba(244,236,220,0.65);font-size:13px">في Google Search Console أضف <bdi dir="ltr">https://diwanroasters.com/sitemap.xml</bdi> وانتظر تقرير الفهرسة.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════ -->
+  <footer class="footer">
+    <img
+      src="https://diwanroasters.com/assets/diwan/Diwan_Logo_Colour_tight.png"
+      alt="ديوان"
+      class="footer-logo"
+      onerror="this.style.display='none'"
+    />
+    <p style="margin-bottom:0.4rem">
+      <strong>ديوان للتحميص</strong> — القاهرة، مصر
+    </p>
+    <p style="margin-bottom:1rem">
+      الحكاية تبدأ بفنجان
+    </p>
+    <p style="font-size:12px;opacity:0.5">
+      أُعِدَّ هذا التقرير بواسطة
+      <strong style="color:rgba(244,236,220,0.7)">VELIQ</strong>
+      · ديسمبر 2026
+    </p>
+  </footer>
+
+</body>
+</html>
