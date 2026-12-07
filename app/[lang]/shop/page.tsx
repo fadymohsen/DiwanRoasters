@@ -32,6 +32,8 @@ function ShopCard({ item }: { item: CatalogItem }) {
           src={item.image}
           alt={l({ en: `${item.name.en}, 200 g pack with its card`, ar: `${item.name.ar}، عبوة 200 جم مع كارتها` })}
           loading="lazy"
+          width={600}
+          height={600}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
         />
         <span className="absolute start-3 top-3 rounded-[6px] bg-sandy/90 px-2.5 py-1 text-[11px] font-semibold text-green backdrop-blur">

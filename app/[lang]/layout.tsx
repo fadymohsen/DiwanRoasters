@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: { default: "DIWAN ديوان", template: "%s | DIWAN ديوان" },
     applicationName: "DIWAN",
     openGraph: { siteName: "DIWAN ديوان", type: "website", images: ["/assets/diwan/Diwan_OpenGraph_Green_1200x630.png"], locale: lang === "ar" ? "ar_EG" : "en_US" },
-    twitter: { card: "summary_large_image" },
+    twitter: { card: "summary_large_image", site: "@diwan_eg", creator: "@diwan_eg" },
   };
 }
 

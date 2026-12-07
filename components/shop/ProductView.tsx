@@ -133,7 +133,7 @@ export default function ProductView({ id }: { id: string }) {
             <ImageReveal className="relative aspect-square rounded-2xl bg-n200">
               {typeof shot === "number" && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={photos[Math.min(shot, photos.length - 1)]} alt={l({ en: `${item.name.en}, pack`, ar: `${item.name.ar}، العبوة` })} className="h-full w-full object-cover" />
+                <img src={photos[Math.min(shot, photos.length - 1)]} alt={l({ en: `${item.name.en}, pack`, ar: `${item.name.ar}، العبوة` })} width={800} height={800} className="h-full w-full object-cover" />
               )}
               {p && cards && typeof shot === "string" && (
                 <div className="grid h-full place-items-center p-6 md:p-12" style={{ background: p.hex }}>
@@ -152,7 +152,7 @@ export default function ProductView({ id }: { id: string }) {
                   <button key={String(s)} aria-pressed={shot === s} onClick={() => setShot(s)} className={`relative h-20 w-20 overflow-hidden rounded-xl border-2 transition sm:h-24 sm:w-24 ${shot === s ? "border-green" : "border-transparent opacity-80 hover:opacity-100"}`} aria-label={label}>
                     {src ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={src} alt="" className="h-full w-full object-cover" />
+                      <img src={src} alt="" width={96} height={96} className="h-full w-full object-cover" />
                     ) : (
                       <span className="grid h-full w-full place-items-center px-1 text-center text-[11px] font-semibold leading-tight text-sand" style={{ background: p.hex }}>{label}</span>
                     )}
@@ -249,7 +249,7 @@ export default function ProductView({ id }: { id: string }) {
                   <Link href={`/shop/${r.id}`} className="group block">
                     <span className="relative block aspect-square overflow-hidden rounded-xl" style={{ background: r.hex }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={r.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                      <img src={r.image} alt="" loading="lazy" width={400} height={400} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
                     </span>
                     <span className="mt-3 flex items-baseline justify-between gap-2">
                       <span className="font-editorial text-xl font-semibold text-green">{r.name[lang]}</span>

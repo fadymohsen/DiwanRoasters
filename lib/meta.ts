@@ -6,40 +6,86 @@ interface Entry { title: Bi; description: Bi }
 
 const HOME: Entry = {
   title: { en: "DIWAN ديوان | Coffee for every culture", ar: "ديوان | قهوة لكل ثقافة" },
-  description: { en: "Cairo coffee roastery. Turkish, espresso and flavored blends.", ar: "محمصة قهوة في القاهرة. توليفات تركي وإسبريسو ومنكهة." },
+  description: {
+    en: "DIWAN Roastery, Cairo — artisan Turkish coffee, espresso and flavored blends, all 200 g. Shop online with delivery across Egypt.",
+    ar: "محمصة ديوان في القاهرة — قهوة تركي وإسبريسو ومنكهة، عبوات 200 جم. اطلب أونلاين وسنوصّل أينما كنت في مصر.",
+  },
 };
 
 export const PAGES: Record<string, Entry> = {
   "": HOME,
   "/shop": {
     title: { en: "Our products", ar: "منتجاتنا" },
-    description: { en: "DIWAN coffee blends, in Egyptian pounds.", ar: "توليفات قهوة ديوان، بالجنيه المصري." },
+    description: {
+      en: "Shop DIWAN coffee blends online: Turkish, espresso and flavored roasts. All 200 g packs, with delivery across Egypt.",
+      ar: "تسوّق توليفات قهوة ديوان: قهوة تركي وإسبريسو وقهوة منكهة. عبوات 200 جم مع توصيل لأنحاء مصر.",
+    },
   },
   "/our-story": {
     title: { en: "Our story", ar: "حكايتنا" },
-    description: { en: "A Cairo roastery built on one idea: coffee tastes better together.", ar: "محمصة في القاهرة قامت على فكرة واحدة: القهوة أجمل حين نجتمع حولها." },
+    description: {
+      en: "The story behind DIWAN Roastery: a Cairo coffee brand built around the diwan tradition of gathering, ritual and honest hospitality.",
+      ar: "حكاية محمصة ديوان في القاهرة: علامة قهوة مصرية قامت على فكرة الديوان — الاجتماع والطقس وكرم الاستقبال.",
+    },
   },
   "/contact": {
     title: { en: "Contact", ar: "تواصل معنا" },
-    description: { en: "Ask for a blend recommendation or help with an order.", ar: "اسألنا عن توليفة تناسبك أو عن طلبك." },
+    description: {
+      en: "Get in touch with DIWAN Roastery in Cairo. Ask for a blend recommendation, help with your order, or inquire about wholesale.",
+      ar: "تواصل مع ديوان في القاهرة: نساعدك في اختيار توليفتك، أو بأي استفسار عن طلبك أو التوريد.",
+    },
   },
   "/cart": { title: { en: "Your bag", ar: "سلتك" }, description: { en: "Review the blends in your bag.", ar: "راجع التوليفات في سلتك." } },
   "/checkout": { title: { en: "Checkout", ar: "إتمام الطلب" }, description: { en: "Place your order.", ar: "أكمل طلبك." } },
-  "/gift-box": { title: { en: "Gift Box", ar: "بوكس الهدايا" }, description: { en: "DIWAN gift boxes, coming soon.", ar: "بوكسات هدايا ديوان، قريباً." } },
-  "/privacy": { title: { en: "Privacy Policy", ar: "سياسة الخصوصية" }, description: { en: "How DIWAN collects, uses and protects your personal information.", ar: "كيف تجمع ديوان معلوماتك الشخصية وتستخدمها وتحميها." } },
-  "/refund-policy": { title: { en: "Refund & Return Policy", ar: "سياسة الاسترداد والإرجاع" }, description: { en: "DIWAN's policy on returns, refunds and damaged items.", ar: "سياسة ديوان للإرجاع والاسترداد والمنتجات التالفة." } },
-  "/cancellation-policy": { title: { en: "Cancellation Policy", ar: "سياسة الإلغاء" }, description: { en: "How and when you can cancel a DIWAN order.", ar: "كيف ومتى يمكنك إلغاء طلبك في ديوان." } },
-  "/shipping-policy": { title: { en: "Shipping & Delivery Policy", ar: "سياسة الشحن والتوصيل" }, description: { en: "Delivery areas, timeframes and fees for DIWAN orders.", ar: "مناطق التوصيل والمواعيد والرسوم لطلبات ديوان." } },
+  "/gift-box": {
+    title: { en: "Gift Box", ar: "بوكس الهدايا" },
+    description: {
+      en: "DIWAN Roastery gift boxes: coffee blends in a branded set with a wax-sealed card, delivered across Egypt. Coming soon.",
+      ar: "بوكسات هدايا ديوان: توليفات قهوة في علبة هدية مع ختم شمعي وكارت التوليفة، توصيل لأنحاء مصر. قريباً.",
+    },
+  },
+  "/privacy": {
+    title: { en: "Privacy Policy", ar: "سياسة الخصوصية" },
+    description: {
+      en: "How DIWAN Roastery collects, uses and protects your personal information when you shop online.",
+      ar: "كيف تجمع ديوان معلوماتك الشخصية وتستخدمها وتحميها عند تسوّقك أونلاين.",
+    },
+  },
+  "/refund-policy": {
+    title: { en: "Refund & Return Policy", ar: "سياسة الاسترداد والإرجاع" },
+    description: {
+      en: "DIWAN Roastery's policy on returns, refunds and damaged items — what is covered and how to request it.",
+      ar: "سياسة ديوان للإرجاع والاسترداد والمنتجات التالفة — ما الذي يشمله الضمان وكيف تطلبه.",
+    },
+  },
+  "/cancellation-policy": {
+    title: { en: "Cancellation Policy", ar: "سياسة الإلغاء" },
+    description: {
+      en: "How and when you can cancel a DIWAN Roastery order, and what happens if the order is already packed or shipped.",
+      ar: "كيف ومتى يمكنك إلغاء طلبك في ديوان، وماذا يحدث إذا كان الطلب قد جُهّز أو شُحن بالفعل.",
+    },
+  },
+  "/shipping-policy": {
+    title: { en: "Shipping & Delivery Policy", ar: "سياسة الشحن والتوصيل" },
+    description: {
+      en: "Delivery areas, estimated timeframes and shipping fees for DIWAN Roastery orders across Egypt.",
+      ar: "مناطق التوصيل والمواعيد المتوقعة ورسوم الشحن لطلبات ديوان في أنحاء مصر.",
+    },
+  },
 };
 
 const PRIVATE = new Set(["/cart", "/checkout"]);
 
-/** Title, description, canonical and per-language alternates for one page. A product page passes its own entry. */
-export function pageMeta(lang: Locale, path: string, productEntry?: Entry | null): Metadata {
+const BRAND_OG = "/assets/diwan/Diwan_OpenGraph_Green_1200x630.png";
+
+/** Title, description, canonical and per-language alternates for one page.
+ *  A product page passes its own entry and optionally its product image URL. */
+export function pageMeta(lang: Locale, path: string, productEntry?: Entry | null, imageOverride?: string): Metadata {
   const e = path.startsWith("/shop/") ? productEntry : PAGES[path];
   if (!e) return {};
   const home = path === "";
   const product = path.startsWith("/shop/");
+  const ogImage = imageOverride ?? BRAND_OG;
   return {
     title: home ? { absolute: e.title[lang] } : product ? { absolute: `${e.title[lang]} | DIWAN ديوان` } : e.title[lang],
     description: e.description[lang],
@@ -47,7 +93,7 @@ export function pageMeta(lang: Locale, path: string, productEntry?: Entry | null
       canonical: `/${lang}${path}`,
       languages: { en: `/en${path}`, ar: `/ar${path}`, "x-default": `/en${path}` },
     },
-    openGraph: { title: e.title[lang], description: e.description[lang], locale: lang === "ar" ? "ar_EG" : "en_US", url: `/${lang}${path}`, images: ["/assets/diwan/Diwan_OpenGraph_Green_1200x630.png"] },
+    openGraph: { title: e.title[lang], description: e.description[lang], locale: lang === "ar" ? "ar_EG" : "en_US", url: `/${lang}${path}`, images: [ogImage] },
     robots: PRIVATE.has(path) ? { index: false, follow: false } : undefined,
   };
 }
