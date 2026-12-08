@@ -8,6 +8,7 @@ import HeaderNav from "@/components/layout/HeaderNav";
 import CartDrawer from "@/components/layout/CartDrawer";
 import OrderSummary from "@/components/shop/OrderSummary";
 import CitySelect, { type SelectedArea } from "@/components/shop/CitySelect";
+import DistrictSelect from "@/components/shop/DistrictSelect";
 import { AREA_DISTRICTS } from "@/data/shipping";
 import { LineSkeleton } from "@/components/shop/CartLines";
 import { useBagReady, useCartLines } from "@/lib/cart";
@@ -232,24 +233,19 @@ export default function CheckoutPage() {
                               transition={{ duration: 0.18 }}
                             >
                               <Field id="f-district" label={l({ en: "City / District", ar: "المدينة / الحي" })} error={err("district")}>
-                                <select
+                                <DistrictSelect
                                   id="f-district"
+                                  districts={districts}
                                   value={form.district}
-                                  onChange={(e) => {
-                                    const d = e.target.value;
+                                  lang={lang}
+                                  onChange={(d) => {
                                     setForm((f) => ({ ...f, district: d }));
                                     if (area) setShipCity(d.trim() ? `${area[lang]} - ${d.trim()}` : area[lang]);
                                   }}
                                   onBlur={blur("district")}
-                                  aria-invalid={!!err("district")}
-                                  aria-describedby={err("district") ? "f-district-err" : undefined}
-                                  className={inputCls(!!err("district"))}
-                                >
-                                  <option value="">{l({ en: "Select a district…", ar: "اختر الحي…" })}</option>
-                                  {districts.map((d) => (
-                                    <option key={d.en} value={d[lang]}>{d[lang]}</option>
-                                  ))}
-                                </select>
+                                  invalid={!!err("district")}
+                                  describedBy={err("district") ? "f-district-err" : undefined}
+                                />
                               </Field>
                             </motion.div>
                           )}
