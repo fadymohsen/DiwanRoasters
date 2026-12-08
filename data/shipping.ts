@@ -74,6 +74,49 @@ export const SHIPPING_AREAS: ShippingArea[] = [
   { en: "Hurghada", ar: "الغردقة" },
 ];
 
+/** Districts / neighbourhoods for areas that need a second field (Cairo & Giza). */
+export const AREA_DISTRICTS: Record<string, Array<{ en: string; ar: string }>> = {
+  Cairo: [
+    { en: "Maadi", ar: "المعادي" },
+    { en: "Nasr City", ar: "مدينة نصر" },
+    { en: "Heliopolis", ar: "مصر الجديدة" },
+    { en: "Zamalek", ar: "الزمالك" },
+    { en: "Garden City", ar: "جاردن سيتي" },
+    { en: "Downtown", ar: "وسط البلد" },
+    { en: "Shubra", ar: "شبرا" },
+    { en: "Ain Shams", ar: "عين شمس" },
+    { en: "El Nozha", ar: "النزهة" },
+    { en: "El Zeitoun", ar: "الزيتون" },
+    { en: "El Matareyya", ar: "المطرية" },
+    { en: "El Basatin", ar: "البساتين" },
+    { en: "El Sayeda Zainab", ar: "السيدة زينب" },
+    { en: "El Khalifa", ar: "الخليفة" },
+    { en: "El Waili", ar: "الوايلي" },
+    { en: "El Sharabiya", ar: "الشرابية" },
+    { en: "Rod El Farag", ar: "روض الفرج" },
+    { en: "El Marg", ar: "المرج" },
+    { en: "Dar El Salam", ar: "دار السلام" },
+    { en: "Bab El Shariya", ar: "باب الشعرية" },
+    { en: "El Abbaseyya", ar: "العباسية" },
+    { en: "El Daher", ar: "الظاهر" },
+    { en: "El Zaytoun", ar: "الزيتون" },
+  ],
+  Giza: [
+    { en: "Dokki", ar: "الدقي" },
+    { en: "Mohandeseen", ar: "المهندسين" },
+    { en: "Agouza", ar: "العجوزة" },
+    { en: "Haram", ar: "الهرم" },
+    { en: "Faisal", ar: "فيصل" },
+    { en: "Imbaba", ar: "إمبابة" },
+    { en: "Boulak Dakrour", ar: "بولاق الدكرور" },
+    { en: "Omrania", ar: "العمرانية" },
+    { en: "Warraq", ar: "الوراق" },
+    { en: "Giza Center", ar: "وسط الجيزة" },
+    { en: "El Talbia", ar: "الطالبية" },
+    { en: "Badrawi", ar: "البدراوي" },
+  ],
+};
+
 /** Default shipping zones (Black Horse Shipping Company). Seeded into Postgres and editable in /admin/shipping. */
 export const DEFAULT_SHIPPING_RATES: ShippingRate[] = [
   {

@@ -97,7 +97,7 @@ export default function OrderSummary({ showItems = false, promoField = true }: {
         {shipping ? (
           <bdi className={shipping.free ? "font-medium text-[#2E6B4F]" : ""}>{shipping.free ? l({ en: "Free", ar: "مجاني" }) : money(shipping.price, lang)}</bdi>
         ) : (
-          <span className="text-n500">{l({ en: "We confirm it by phone", ar: "نؤكده بالهاتف" })}</span>
+          <span className="text-n400 italic text-sm">{l({ en: "—", ar: "—" })}</span>
         )}
       </div>
       <div className="flex items-center justify-between border-t border-n200 pt-3 text-base font-semibold text-green">

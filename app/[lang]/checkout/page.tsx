@@ -8,6 +8,7 @@ import HeaderNav from "@/components/layout/HeaderNav";
 import CartDrawer from "@/components/layout/CartDrawer";
 import OrderSummary from "@/components/shop/OrderSummary";
 import CitySelect, { type SelectedArea } from "@/components/shop/CitySelect";
+import { AREA_DISTRICTS } from "@/data/shipping";
 import { LineSkeleton } from "@/components/shop/CartLines";
 import { useBagReady, useCartLines } from "@/lib/cart";
 import type { Order, PayMethod } from "@/lib/types";
@@ -69,7 +70,7 @@ export default function CheckoutPage() {
       : form.city.trim().length < 2
         ? l({ en: "Enter your city.", ar: "اكتب مدينتك." })
         : undefined,
-    district: needsDistrict && form.district.trim().length < 2 ? l({ en: "Enter your city or district.", ar: "اكتب المدينة أو المنطقة." }) : undefined,
+    district: needsDistrict && !form.district.trim() ? l({ en: "Choose your district.", ar: "اختر الحي." }) : undefined,
     address: form.address.trim().length < 6 ? l({ en: "Enter your detailed address.", ar: "اكتب عنوانك بالتفصيل." }) : undefined,
   };
   const giftDigits = gift.phone.replace(/\D/g, "");
@@ -82,13 +83,15 @@ export default function CheckoutPage() {
   const blur = (k: keyof Form) => () => setTouched({ ...touched, [k]: true });
   const err = (k: keyof Form) => (touched[k] ? errors[k] : undefined);
 
+  const districts = area ? (AREA_DISTRICTS[area.en] ?? []) : [];
+
   const selectArea = (next: SelectedArea) => {
     setArea(next);
-    const district = next.needsCity ? form.district : "";
     const cityLabel = next[lang];
-    setForm((f) => ({ ...f, city: cityLabel, district }));
-    setTouched((t) => ({ ...t, city: true, district: next.needsCity ? t.district : false }));
-    setShipCity(district.trim() ? `${cityLabel} - ${district.trim()}` : cityLabel);
+    // Always reset district when switching area so Cairo/Giza options don't bleed across
+    setForm((f) => ({ ...f, city: cityLabel, district: "" }));
+    setTouched((t) => ({ ...t, city: true, district: false }));
+    setShipCity(cityLabel);
   };
 
   const submit = (e: FormEvent) => {
@@ -229,7 +232,7 @@ export default function CheckoutPage() {
                               transition={{ duration: 0.18 }}
                             >
                               <Field id="f-district" label={l({ en: "City / District", ar: "المدينة / الحي" })} error={err("district")}>
-                                <input
+                                <select
                                   id="f-district"
                                   value={form.district}
                                   onChange={(e) => {
@@ -240,10 +243,13 @@ export default function CheckoutPage() {
                                   onBlur={blur("district")}
                                   aria-invalid={!!err("district")}
                                   aria-describedby={err("district") ? "f-district-err" : undefined}
-                                  placeholder={l({ en: "e.g. Maadi, Nasr City, Dokki", ar: "مثال: المعادي، مدينة نصر، الدقي" })}
-                                  autoComplete="address-level3"
                                   className={inputCls(!!err("district"))}
-                                />
+                                >
+                                  <option value="">{l({ en: "Select a district…", ar: "اختر الحي…" })}</option>
+                                  {districts.map((d) => (
+                                    <option key={d.en} value={d[lang]}>{d[lang]}</option>
+                                  ))}
+                                </select>
                               </Field>
                             </motion.div>
                           )}
