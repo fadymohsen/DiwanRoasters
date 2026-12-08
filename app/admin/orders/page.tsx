@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Download, Plus, Search, X } from "lucide-react";
+import { Check, Download, Plus, Printer, Search, X } from "lucide-react";
 import { PageHead, btnDark, btnLight, card, input } from "@/components/admin/AdminShell";
 import { COURIERS, FLOW, PAY_METHODS, STATUSES, nextStatus, payMethodLabel } from "@/components/admin/orderMeta";
 import { useCatalogStore, type Order, type OrderStatus, type PayMethod } from "@/store/useCatalogStore";
 import { useToastStore } from "@/store/useToastStore";
 import { downloadCsv } from "@/lib/csv";
+import { printReceipt } from "@/lib/admin/printReceipt";
 import { useLangStore, useLocalized } from "@/lib/i18n";
 import { askConfirm } from "@/lib/confirm";
 import { useTrap } from "@/lib/useTrap";
@@ -56,7 +57,12 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
               {order.payment.invoiceId ? <bdi dir="ltr">{` #${order.payment.invoiceId}`}</bdi> : ""}
             </span>
           </div>
-          <button onClick={onClose} className="rounded-md p-2 hover:bg-black/5" aria-label={l({ en: "Close", ar: "إغلاق" })}><X className="h-5 w-5" /></button>
+          <div className="flex items-center gap-1">
+            <button onClick={() => printReceipt(order, lang)} className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium hover:bg-black/5" aria-label={l({ en: "Print receipt", ar: "طباعة الإيصال" })}>
+              <Printer className="h-4 w-4" />{l({ en: "Print", ar: "طباعة" })}
+            </button>
+            <button onClick={onClose} className="rounded-md p-2 hover:bg-black/5" aria-label={l({ en: "Close", ar: "إغلاق" })}><X className="h-5 w-5" /></button>
+          </div>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">

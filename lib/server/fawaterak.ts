@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 import type { Order } from "@/lib/types";
 
 const apiKey = () => (process.env.FAWATERK_API_KEY ?? process.env.FAWATERAK_API_KEY ?? "").trim();
-const baseUrl = () => (process.env.FAWATERK_BASE_URL ?? "https://app.fawaterk.com").trim().replace(/\/$/, "");
+const baseUrl = () => (process.env.FAWATERAK_BASE_URL ?? process.env.FAWATERK_BASE_URL ?? "https://app.fawaterk.com").trim().replace(/\/$/, "");
 
 export const fawaterakConfigured = () => apiKey().length > 0;
 

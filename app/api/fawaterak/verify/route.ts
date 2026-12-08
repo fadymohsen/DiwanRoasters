@@ -22,12 +22,12 @@ export async function POST(req: NextRequest) {
     }
 
     const rows = orderId
-      ? await query<{ id: string; paid: boolean; invoice_id: string | null; invoice_url: string | null }>(
-          "SELECT id, paid, invoice_id, invoice_url FROM orders WHERE id = $1",
+      ? await query<{ id: string; paid: boolean; invoice_id: string | null; invoice_url: string | null; total: number }>(
+          "SELECT id, paid, invoice_id, invoice_url, total FROM orders WHERE id = $1",
           [orderId],
         )
-      : await query<{ id: string; paid: boolean; invoice_id: string | null; invoice_url: string | null }>(
-          "SELECT id, paid, invoice_id, invoice_url FROM orders WHERE invoice_id = $1",
+      : await query<{ id: string; paid: boolean; invoice_id: string | null; invoice_url: string | null; total: number }>(
+          "SELECT id, paid, invoice_id, invoice_url, total FROM orders WHERE invoice_id = $1",
           [invoiceId],
         );
 
@@ -42,6 +42,12 @@ export async function POST(req: NextRequest) {
     if (targetInvoice) {
       const remote = await fetchFawaterakInvoiceStatus(targetInvoice);
       if (remote?.paid) {
+        // Cross-check the amount Fawaterak reports against what we charged.
+        // Allow ±1 EGP for rounding; reject anything further as a suspicious mismatch.
+        if (remote.total !== undefined && Math.abs(remote.total - row.total) > 1) {
+          console.error(`fawaterak amount mismatch order=${row.id} expected=${row.total} got=${remote.total}`);
+          return json({ state: "unpaid", orderId: row.id, invoiceUrl: row.invoice_url });
+        }
         const updated = await markOrderPaidByGateway({
           orderId: row.id,
           invoiceId: targetInvoice,
