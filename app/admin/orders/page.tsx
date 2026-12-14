@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Download, Plus, Printer, Search, X } from "lucide-react";
 import { PageHead, btnDark, btnLight, card, input } from "@/components/admin/AdminShell";
 import { COURIERS, FLOW, PAY_METHODS, STATUSES, nextStatus, payMethodLabel } from "@/components/admin/orderMeta";
+import { BLEND_ROAST_LABELS, COFFEE_TYPE_LABELS, GRIND_LABELS, fmtDec, formatWeight, parseCustomBlendKey } from "@/lib/customBlend";
 import { useCatalogStore, type Order, type OrderStatus, type PayMethod } from "@/store/useCatalogStore";
 import { useToastStore } from "@/store/useToastStore";
 import { downloadCsv } from "@/lib/csv";
@@ -26,6 +27,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
   const l = useLocalized();
   const lang = useLangStore((s) => s.lang);
   const order = useCatalogStore((s) => s.orders.find((o) => o.id === id));
+  const customBlendCfg = useCatalogStore((s) => s.customBlend);
   const setStatus = useCatalogStore((s) => s.setOrderStatus);
   const setPaid = useCatalogStore((s) => s.setOrderPaid);
   const update = useCatalogStore((s) => s.updateOrder);
@@ -95,12 +97,56 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
           <section className={`${card} p-4`}>
             <h3 className="mb-3 text-sm font-semibold">{l({ en: "Items", ar: "المنتجات" })}</h3>
             <ul className="divide-y divide-[#f0f0f0] text-sm">
-              {order.lines.map((ln) => (
-                <li key={ln.key} className="flex justify-between gap-4 py-2">
-                  <span>{ln.name[lang]} <span className="text-[#8a8a8a]">· {ln.variant[lang]}</span> <bdi>× {ln.qty}</bdi></span>
-                  <bdi>{money(ln.price * ln.qty, lang)}</bdi>
-                </li>
-              ))}
+              {order.lines.map((ln) => {
+                const custom = parseCustomBlendKey(ln.key, customBlendCfg, { allowInactive: true });
+                return (
+                  <li key={ln.key} className="py-2.5">
+                    <div className="flex justify-between gap-4">
+                      <span>
+                        <span className="font-medium">{ln.name[lang]}</span>
+                        {!custom && <span className="text-[#8a8a8a]"> · {ln.variant[lang]}</span>}
+                        {" "}<bdi className="font-semibold">× {ln.qty}</bdi>
+                      </span>
+                      <bdi className="font-medium">{money(ln.price * ln.qty, lang)}</bdi>
+                    </div>
+                    {custom && (
+                      <div className="mt-2 rounded-lg border border-[#e5e5e5] bg-[#fafafa] p-3 text-xs text-[#303030]">
+                        <div className="mb-1.5 flex flex-wrap items-center gap-2 font-semibold text-[#1a1a1a]">
+                          <span>{COFFEE_TYPE_LABELS[custom.evaluated.coffeeType][lang]}</span>
+                          <span>·</span>
+                          <span><bdi>{formatWeight(custom.evaluated.weightGrams, lang)}</bdi> {lang === "ar" ? "بن صافي" : "net coffee"}</span>
+                          {custom.evaluated.grind && (
+                            <>
+                              <span>·</span>
+                              <span className="rounded bg-[#1a1a1a] px-1.5 py-0.5 text-[11px] text-white">{GRIND_LABELS[custom.evaluated.grind][lang]}</span>
+                            </>
+                          )}
+                        </div>
+                        <ul className="space-y-1">
+                          {custom.evaluated.beans.map((b) => (
+                            <li key={b.bean.id} className="flex justify-between gap-2">
+                              <span>• {b.bean.name[lang]} ({BLEND_ROAST_LABELS[b.roast][lang]})</span>
+                              <span className="font-semibold"><bdi>{b.pct}%</bdi> · <bdi>{formatWeight(b.grams, lang)}</bdi></span>
+                            </li>
+                          ))}
+                        </ul>
+                        {custom.evaluated.coffeeType === "turkish" && (
+                          <div className="mt-1.5 border-t border-[#ececec] pt-1.5 text-[#4a4a4a]">
+                            {custom.evaluated.spices.length > 0 ? (
+                              <span>
+                                <strong>{lang === "ar" ? "التحويجة:" : "Spices:"}</strong>{" "}
+                                {custom.evaluated.spices.map((s) => `${s.spice.name[lang]} (${fmtDec(s.grams)} ${lang === "ar" ? "جم" : "g"})`).join(lang === "ar" ? " + " : " + ")}
+                              </span>
+                            ) : (
+                              <span>{lang === "ar" ? "سادة (بدون تحويجة)" : "Plain (no spices)"}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
               <li className="flex justify-between pt-3 text-[#616161]"><span>{l({ en: "Subtotal", ar: "المجموع" })}</span><bdi>{money(order.subtotal, lang)}</bdi></li>
               {(order.payDiscount ?? 0) > 0 && <li className="flex justify-between pt-2 text-[#0c5132]"><span>{l({ en: "Instapay / wallet discount", ar: "خصم إنستاباي / محفظة" })}</span><bdi>-{money(order.payDiscount ?? 0, lang)}</bdi></li>}
               {order.discount && <li className="flex justify-between pt-2 text-[#0c5132]"><span>{l({ en: "Code", ar: "الكود" })} <bdi dir="ltr">{order.discount.code}</bdi></span><bdi>-{money(order.discount.amount, lang)}</bdi></li>}

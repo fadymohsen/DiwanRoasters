@@ -6,6 +6,7 @@ import { SITE } from "@/lib/site";
 const PRIORITY: Record<string, number> = {
   "":                    1.0,
   "/shop":               0.9,
+  "/custom-blend":       0.9,
   "/our-story":          0.7,
   "/contact":            0.7,
   "/gift-box":           0.6,
@@ -18,6 +19,7 @@ const PRIORITY: Record<string, number> = {
 const FREQ: Record<string, MetadataRoute.Sitemap[number]["changeFrequency"]> = {
   "":                    "weekly",
   "/shop":               "weekly",
+  "/custom-blend":       "weekly",
   "/our-story":          "monthly",
   "/contact":            "monthly",
   "/gift-box":           "monthly",
@@ -29,7 +31,7 @@ const FREQ: Record<string, MetadataRoute.Sitemap[number]["changeFrequency"]> = {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const ids = await getPublicCatalog().then((c) => c.items.map((i) => i.id)).catch(() => PRODUCTS.map((p) => p.id));
-  const staticPaths = ["", "/shop", "/our-story", "/contact", "/gift-box", "/privacy", "/refund-policy", "/cancellation-policy", "/shipping-policy"];
+  const staticPaths = ["", "/shop", "/custom-blend", "/our-story", "/contact", "/gift-box", "/privacy", "/refund-policy", "/cancellation-policy", "/shipping-policy"];
   const paths = [...staticPaths, ...ids.map((id) => `/shop/${id}`)];
   return paths.flatMap((p) =>
     (["en", "ar"] as const).map((l) => ({

@@ -1,6 +1,14 @@
 import { query, tx } from "@/lib/server/db";
-import { toDiscount, toOrder, toRate } from "@/lib/server/catalog";
+import { readCustomBlendConfig, toDiscount, toOrder, toRate } from "@/lib/server/catalog";
 import { applyCode, findRate, shippingFor, type DiscountResult, type PriceLine } from "@/lib/pricing";
+import {
+  CUSTOM_BLEND_ID,
+  GRIND_LABELS,
+  isCustomBlendKey,
+  needsGrindChoice,
+  parseCustomBlendKey,
+  splitGrindKey,
+} from "@/lib/customBlend";
 import { SITE } from "@/lib/site";
 import type { Discount, Order, OrderRequest, OrderRequestLine, PayMethod } from "@/lib/types";
 
@@ -37,26 +45,59 @@ function cleanLines(lines: OrderRequestLine[]) {
 async function priceLines(q: Q, raw: OrderRequestLine[], opts: { lock: boolean; allowDraftProducts: boolean }) {
   const lines = cleanLines(raw);
   if (lines.length === 0) throw new OrderError("Your bag is empty.", 400, "السلة فارغة.");
+  const customBlendCfg = lines.some((l) => isCustomBlendKey(l.key)) ? await readCustomBlendConfig() : undefined;
   const out: PricedLine[] = [];
+  const taken = new Map<string, number>();
   for (const { key, qty } of lines) {
+    if (isCustomBlendKey(key)) {
+      const parsed = parseCustomBlendKey(key, customBlendCfg);
+      if (!parsed) throw new OrderError("One of the custom blends in your bag is invalid.", 400, "إحدى التوليفات الخاصة في سلتك غير صالحة.");
+      const { evaluated } = parsed;
+      out.push({
+        key,
+        qty,
+        productId: CUSTOM_BLEND_ID,
+        variantKey: key.slice(CUSTOM_BLEND_ID.length + 1),
+        stock: null,
+        name: evaluated.title,
+        variantLabel: evaluated.summaryLabel,
+        item: { categoryId: evaluated.coffeeType },
+        variant: { price: evaluated.unitPrice },
+      });
+      continue;
+    }
+
     const i = key.indexOf(":");
-    const [productId, variantKey] = [key.slice(0, i), key.slice(i + 1)];
+    const [productId, rawVk] = [key.slice(0, i), key.slice(i + 1)];
+    const { baseKey, grind } = splitGrindKey(rawVk);
     const rows = await q(
       `SELECT p.name_ar, p.name_en, p.category_id, p.status, c.status AS category_status, v.label_ar, v.label_en, v.price, v.stock
        FROM variants v JOIN products p ON p.id = v.product_id JOIN categories c ON c.id = p.category_id
        WHERE p.id = $1 AND v.key = $2 ${opts.lock ? "FOR UPDATE OF v" : ""}`,
-      [productId, variantKey],
+      [productId, baseKey],
     );
     const r = rows[0];
     const live = r && (opts.allowDraftProducts ? r.status !== "archived" : r.status === "active" && r.category_status === "active");
     if (!live) throw new OrderError("One of the items in your bag is no longer available.", 409, "أحد المنتجات في سلتك لم يعد متوفراً.");
     const name = { ar: r.name_ar as string, en: r.name_en as string };
-    if (r.stock !== null && qty > r.stock) {
+    const stockKey = `${productId}:${baseKey}`;
+    const totalWanted = (taken.get(stockKey) ?? 0) + qty;
+    if (r.stock !== null && totalWanted > r.stock) {
       throw new OrderError(r.stock === 0 ? `${name.en} is out of stock.` : `Only ${r.stock} of ${name.en} left.`, 409, r.stock === 0 ? `${name.ar} غير متوفر حالياً.` : `المتبقي من ${name.ar} ${r.stock} فقط.`);
     }
+    taken.set(stockKey, totalWanted);
+    const useGrind = grind && needsGrindChoice(String(r.category_id));
+    const variantLabel = useGrind
+      ? { ar: `${r.label_ar} · ${GRIND_LABELS[grind].ar}`, en: `${r.label_en} · ${GRIND_LABELS[grind].en}` }
+      : { ar: r.label_ar as string, en: r.label_en as string };
     out.push({
-      key, qty, productId, variantKey, stock: r.stock, name,
-      variantLabel: { ar: r.label_ar, en: r.label_en },
+      key,
+      qty,
+      productId,
+      variantKey: baseKey,
+      stock: r.stock,
+      name,
+      variantLabel,
       item: { categoryId: r.category_id },
       variant: { price: r.price },
     });
@@ -175,9 +216,11 @@ export async function abortOrder(orderId: string) {
     const found = (await c.query("SELECT * FROM orders WHERE id = $1 FOR UPDATE", [orderId])).rows[0];
     if (!found || found.paid) return;
     for (const l of found.lines as { key: string; qty: number }[]) {
+      if (isCustomBlendKey(l.key)) continue;
       const i = l.key.indexOf(":");
-      const [pid, vk] = [l.key.slice(0, i), l.key.slice(i + 1)];
-      await c.query("UPDATE variants SET stock = stock + $3 WHERE product_id = $1 AND key = $2 AND stock IS NOT NULL", [pid, vk, l.qty]);
+      const [pid, rawVk] = [l.key.slice(0, i), l.key.slice(i + 1)];
+      const { baseKey } = splitGrindKey(rawVk);
+      await c.query("UPDATE variants SET stock = stock + $3 WHERE product_id = $1 AND key = $2 AND stock IS NOT NULL", [pid, baseKey, l.qty]);
     }
     await c.query("DELETE FROM adjustments WHERE reason = 'order' AND note = $1", [orderId]);
     if (found.discount?.code) {

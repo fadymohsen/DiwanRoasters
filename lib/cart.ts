@@ -34,6 +34,7 @@ export function useCartLines() {
   const cart = useShopStore((s) => s.cart);
   const items = useCatalogStore((s) => s.items);
   const rates = useCatalogStore((s) => s.shippingRates);
+  const customBlend = useCatalogStore((s) => s.customBlend);
   const promo = useShopStore((s) => s.promo);
   const city = useShopStore((s) => s.shipCity);
   const payMethod = useShopStore((s) => s.payMethod);
@@ -42,7 +43,7 @@ export function useCartLines() {
   return useMemo(() => {
     const lines: CartLine[] = Object.entries(cart)
       .map(([key, qty]) => {
-        const r = resolveLine(items, key);
+        const r = resolveLine(items, key, customBlend);
         if (!r) return null;
         const unavailable = !isLive(r.item) || !inStock(r.variant);
         const overStock = r.variant.stock !== null && qty > r.variant.stock;
@@ -62,7 +63,7 @@ export function useCartLines() {
     const payDiscount = payMethod === "instapay" || payMethod === "wallet" ? Math.round((after * SITE.payDiscountPct) / 100) : 0;
     const total = after - payDiscount + (ship?.price ?? 0);
     return { lines, count, subtotal, savings, blocked, promo: code, discountAmount, shipping: ship, total, payDiscount, payMethod };
-  }, [cart, items, rates, promo, verdict, city, payMethod]);
+  }, [cart, items, rates, customBlend, promo, verdict, city, payMethod]);
 }
 
 /** Asks the server what the promo code is worth whenever the code or the bag changes. Mounted once for the whole storefront. */

@@ -18,6 +18,7 @@ export default function Footer() {
   const lang = useLangStore((s) => s.lang);
   const settings = useCatalogStore((s) => s.settings);
   const categories = useCatalogStore((s) => s.categories);
+  const customBlendEnabled = useCatalogStore((s) => s.customBlend.enabled);
 
   const col = "mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-sandy/70";
   const link = "group inline-flex items-center gap-1 text-sm text-sandy/80 transition hover:text-sandy";
@@ -45,6 +46,7 @@ export default function Footer() {
                   <Link href={`/shop?category=${c.id}`} className={link}>{c.name[lang]}</Link>
                 </li>
               ))}
+              {customBlendEnabled && <li><Link href="/custom-blend" className={link}>{l({ en: "Custom Blend", ar: "صمّم توليفتك" })}</Link></li>}
               <li><Link href="/gift-box" className={link}>{l({ en: "Gift Box", ar: "بوكس الهدايا" })}</Link></li>
             </ul>
           </nav>

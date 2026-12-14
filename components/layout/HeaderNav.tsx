@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Globe, Menu, ShoppingBag, X } from "lucide-react";
 import { scrollToY } from "@/components/providers/SmoothScrollProvider";
+import { useCatalogStore } from "@/store/useCatalogStore";
 import { useShopStore } from "@/store/useShopStore";
 import { useTrap } from "@/lib/useTrap";
 import { useLangStore, useLocalized, translations } from "@/lib/i18n";
@@ -47,9 +48,11 @@ export default function HeaderNav() {
   const lang = useLangStore((s) => s.lang);
   const toggle = useLangStore((s) => s.toggle);
   const l = useLocalized();
+  const customBlendEnabled = useCatalogStore((s) => s.customBlend.enabled);
 
   const NAV_LINKS = [
     { href: "/shop", label: l({ en: "Our Products", ar: "منتجاتنا" }) },
+    ...(customBlendEnabled ? [{ href: "/custom-blend", label: l({ en: "Custom Blend", ar: "صمّم توليفتك" }) }] : []),
     { href: "/#brew", label: l({ en: "Brewing Guide", ar: "دليل التحضير" }) },
     { href: "/#business", label: l({ en: "For Business", ar: "للأعمال" }) },
     { href: "/our-story", label: l({ en: "Our Story", ar: "حكايتنا" }) },

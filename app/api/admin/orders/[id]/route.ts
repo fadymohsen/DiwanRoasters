@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { body, fail, guardAdmin, json, refreshStore } from "@/lib/server/api";
 import { tx } from "@/lib/server/db";
 import { toOrder } from "@/lib/server/catalog";
+import { isCustomBlendKey, splitGrindKey } from "@/lib/customBlend";
 import type { OrderStatus } from "@/lib/types";
 
 const STATUSES: OrderStatus[] = ["new", "confirmed", "packed", "shipped", "delivered", "cancelled"];
@@ -48,10 +49,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         timeline.push({ status: "note", at: now, note: `Refund ${amount} EGP${reason ? ": " + reason : ""}` });
         if (p.restock) {
           for (const l of found.lines as { key: string; qty: number }[]) {
+            if (isCustomBlendKey(l.key)) continue;
             const i = l.key.indexOf(":");
-            const [pid, vk] = [l.key.slice(0, i), l.key.slice(i + 1)];
-            const r = await c.query("UPDATE variants SET stock = stock + $3 WHERE product_id = $1 AND key = $2 AND stock IS NOT NULL", [pid, vk, l.qty]);
-            if (r.rowCount) await c.query("INSERT INTO adjustments (id, at, product_id, variant_key, delta, reason, note) VALUES ($1,$2,$3,$4,$5,'return',$6)", [uid("ADJ"), now, pid, vk, l.qty, id]);
+            const [pid, rawVk] = [l.key.slice(0, i), l.key.slice(i + 1)];
+            const { baseKey } = splitGrindKey(rawVk);
+            const r = await c.query("UPDATE variants SET stock = stock + $3 WHERE product_id = $1 AND key = $2 AND stock IS NOT NULL", [pid, baseKey, l.qty]);
+            if (r.rowCount) await c.query("INSERT INTO adjustments (id, at, product_id, variant_key, delta, reason, note) VALUES ($1,$2,$3,$4,$5,'return',$6)", [uid("ADJ"), now, pid, baseKey, l.qty, id]);
           }
         }
         await c.query("UPDATE orders SET refunds = $2, timeline = $3 WHERE id = $1", [id, JSON.stringify(refunds), JSON.stringify(timeline)]);

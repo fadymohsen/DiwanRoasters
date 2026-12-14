@@ -5,6 +5,8 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { useShopStore } from "@/store/useShopStore";
 import { useToastStore } from "@/store/useToastStore";
 import { useCartLines, type CartLine } from "@/lib/cart";
+import { BLEND_ROAST_LABELS, COFFEE_TYPE_LABELS, GRIND_LABELS, fmtDec, formatWeight, parseCustomBlendKey } from "@/lib/customBlend";
+import { useCatalogStore } from "@/store/useCatalogStore";
 import { useLangStore, useLocalized } from "@/lib/i18n";
 import { money } from "@/lib/format";
 
@@ -28,6 +30,7 @@ function Line({ line, compact }: { line: CartLine; compact?: boolean }) {
   const remove = useShopStore((s) => s.removeFromCart);
   const drop = useShopStore((s) => s.deleteLine);
   const push = useToastStore((s) => s.push);
+  const customBlendCfg = useCatalogStore((s) => s.customBlend);
   const { item, variant, qty } = line;
   const atMax = variant.stock !== null && qty >= variant.stock;
 
@@ -45,7 +48,35 @@ function Line({ line, compact }: { line: CartLine; compact?: boolean }) {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate font-semibold text-green">{item.name[lang]}</p>
-            <p className="text-xs text-n400">{variant.label[lang]}</p>
+            {(() => {
+              const custom = parseCustomBlendKey(line.key, customBlendCfg);
+              if (!custom) return <p className="text-xs leading-relaxed text-n400">{variant.label[lang]}</p>;
+              const ev = custom.evaluated;
+              return (
+                <div className="mt-1 space-y-1 text-xs text-n500">
+                  <p className="font-medium text-green/85">
+                    {COFFEE_TYPE_LABELS[ev.coffeeType][lang]} · <bdi>{formatWeight(ev.weightGrams, lang)}</bdi>
+                    {ev.grind ? ` · ${GRIND_LABELS[ev.grind][lang]}` : ""}
+                  </p>
+                  <ul className="flex flex-wrap gap-1">
+                    {ev.beans.map((b) => (
+                      <li key={b.bean.id} className="rounded-md bg-sandy px-2 py-0.5 text-[11px] text-ink">
+                        <bdi>{b.pct}%</bdi> {b.bean.name[lang]} ({BLEND_ROAST_LABELS[b.roast][lang]} · <bdi>{formatWeight(b.grams, lang)}</bdi>)
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-[11px] text-n400">
+                    {ev.coffeeType === "turkish"
+                      ? ev.spices.length > 0
+                        ? `${lang === "ar" ? "التحويجة:" : "Spices:"} ${ev.spices.map((s) => `${s.spice.name[lang]} (${fmtDec(s.grams)} ${lang === "ar" ? "جم" : "g"})`).join(lang === "ar" ? "، " : ", ")}`
+                        : lang === "ar"
+                          ? "سادة (بدون تحويجة)"
+                          : "Plain (no spices)"
+                      : null}
+                  </p>
+                </div>
+              );
+            })()}
           </div>
           <button onClick={() => { const q = line.qty; drop(line.key); push(l({ en: `${item.name.en} removed`, ar: `تمت إزالة ${item.name.ar}` }), "ok", { label: l({ en: "Undo", ar: "تراجع" }), run: () => add(line.key, q) }); }} aria-label={l({ en: `Remove ${item.name.en}`, ar: `إزالة ${item.name.ar}` })} className="-m-1.5 rounded-full p-2.5 text-n400 transition hover:bg-[#A8322F]/10 hover:text-[#A8322F]">
             <Trash2 className="h-4 w-4" />

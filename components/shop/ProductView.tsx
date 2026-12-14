@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "@/components/ui/LocLink";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, ArrowRight } from "lucide-react";
 import HeaderNav from "@/components/layout/HeaderNav";
 import CartDrawer from "@/components/layout/CartDrawer";
 import Footer from "@/components/layout/Footer";
@@ -11,6 +11,7 @@ import { ImageReveal, SplitText } from "@/components/ui/motion";
 import AddToBagButton from "@/components/shop/AddToBagButton";
 import ProductCard from "@/components/diwan/ProductCard";
 import { ROAST_EN, SPICE_EN, variantKey, type Roast, type Spice } from "@/data/products";
+import { GRIND_LABELS, needsGrindChoice, withGrindKey, type GrindChoice } from "@/lib/customBlend";
 import { categoryName, minPrice, productFromItem, roastMatrix } from "@/lib/catalog";
 import { inStock, isLive, isLow, lineKey, useCatalogStore } from "@/store/useCatalogStore";
 import { useLangStore, useLocalized } from "@/lib/i18n";
@@ -46,12 +47,14 @@ export default function ProductView({ id }: { id: string }) {
   const ar = lang === "ar";
   const items = useCatalogStore((s) => s.items);
   const categories = useCatalogStore((s) => s.categories);
+  const customBlendEnabled = useCatalogStore((s) => s.customBlend.enabled);
   const item = items.find((i) => i.id === id);
   const p = useMemo(() => (item ? productFromItem(item, categories) : undefined), [item, categories]);
   const matrix = useMemo(() => (item ? roastMatrix(item) : null), [item]);
 
   const [roastPick, setRoast] = useState<Roast | undefined>(undefined);
   const [spicePick, setSpice] = useState<Spice>("سادة");
+  const [grind, setGrind] = useState<GrindChoice>("beans");
   const [vk, setVk] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [shot, setShot] = useState<Shot>(0);
@@ -189,6 +192,15 @@ export default function ProductView({ id }: { id: string }) {
               {!matrix && item.variants.length > 1 && (
                 <Choice legend={l({ en: "Option", ar: "الخيار" })} options={item.variants.map((v) => v.key)} value={key} onChange={setVk} show={(k) => item.variants.find((v) => v.key === k)?.label[lang] ?? k} />
               )}
+              {needsGrindChoice(item.categoryId) && (
+                <Choice
+                  legend={l({ en: "Grind", ar: "الطحن" })}
+                  options={["beans", "ground"] as const}
+                  value={grind}
+                  onChange={setGrind}
+                  show={(g) => GRIND_LABELS[g][lang]}
+                />
+              )}
 
               <div>
                 <p className="mb-2 text-sm font-semibold text-green">{l({ en: "Quantity", ar: "الكمية" })}</p>
@@ -201,7 +213,15 @@ export default function ProductView({ id }: { id: string }) {
             </div>
 
             <div className="mt-8">
-              {variant && <AddToBagButton lineKey={lineKey(item.id, variant.key)} qty={qty} disabled={!available} flyImage={photos[0]} className="w-full" />}
+              {variant && (
+                <AddToBagButton
+                  lineKey={lineKey(item.id, needsGrindChoice(item.categoryId) ? withGrindKey(variant.key, grind) : variant.key)}
+                  qty={qty}
+                  disabled={!available}
+                  flyImage={photos[0]}
+                  className="w-full"
+                />
+              )}
             </div>
             <p className="mt-4 text-sm text-n500">{l({ en: "Cash on delivery. We call you to confirm before it ships.", ar: "الدفع عند الاستلام. نتصل بك لتأكيد الطلب قبل الشحن." })}</p>
 
@@ -260,6 +280,38 @@ export default function ProductView({ id }: { id: string }) {
               );
             })}
           </div>
+        </section>
+      )}
+
+      {customBlendEnabled && (
+        <section className="mx-auto max-w-[1320px] px-5 pb-20 md:px-12 md:pb-28">
+          <Reveal>
+            <div className="overflow-hidden rounded-[20px] bg-green px-6 py-10 text-sandy shadow-[0_24px_48px_-18px_rgba(14,58,51,0.45)] sm:px-10 md:flex md:items-center md:justify-between md:gap-10 md:px-14 md:py-12">
+              <div className="max-w-xl">
+                <p className="text-xs font-semibold tracking-[0.2em] text-sandy/70">
+                  {l({ en: "SIGNATURE BLEND STUDIO", ar: "معمل توليفات ديوان" })}
+                </p>
+                <h2 className="mt-2 font-editorial text-3xl font-semibold leading-tight text-sandy md:text-5xl">
+                  {l({ en: "Prefer to craft your own blend?", ar: "تحب تصمّم توليفتك المفضلة بنفسك؟" })}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-sandy/80 md:text-base">
+                  {l({
+                    en: "Choose your coffee origins, dial in each bean's percentage, roast level and Turkish spices, and name the cup after yourself.",
+                    ar: "اختر محاصيل البن ونسبة كل صنف ودرجة تحميصه وتحويجته على مزاجك، وسمِّ التوليفة باسمك.",
+                  })}
+                </p>
+              </div>
+              <div className="mt-6 shrink-0 md:mt-0">
+                <Link
+                  href="/custom-blend"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-sandy px-7 py-3.5 text-sm font-bold text-green transition hover:bg-white active:scale-[0.98]"
+                >
+                  <span>{l({ en: "Craft your blend", ar: "صمّم توليفتك الآن" })}</span>
+                  <ArrowRight className={`h-4 w-4 ${ar ? "rotate-180" : ""}`} />
+                </Link>
+              </div>
+            </div>
+          </Reveal>
         </section>
       )}
 

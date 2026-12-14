@@ -1,4 +1,5 @@
 /** Shapes shared by the storefront, the back office and the API. Plain data only: no runtime code. */
+import type { CustomBlendConfig } from "@/lib/customBlend";
 
 export interface Bi {
   ar: string;
@@ -192,6 +193,7 @@ export interface PublicCatalog {
   categories: StoreCategory[];
   shippingRates: ShippingRate[];
   settings: StoreSettings;
+  customBlend?: CustomBlendConfig;
 }
 
 /** What the back office receives after signing in. */

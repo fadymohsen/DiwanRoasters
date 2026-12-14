@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import Reveal from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/motion";
 import { categoryName } from "@/lib/catalog";
+import { GRIND_LABELS, needsGrindChoice, withGrindKey, type GrindChoice } from "@/lib/customBlend";
 import AddToBagButton from "@/components/shop/AddToBagButton";
 import { inStock, isLive, isLow, lineKey, useCatalogStore, type CatalogItem } from "@/store/useCatalogStore";
 import { useLangStore, useLocalized } from "@/lib/i18n";
@@ -20,9 +21,11 @@ function ShopCard({ item }: { item: CatalogItem }) {
   const l = useLocalized();
   const categories = useCatalogStore((s) => s.categories);
   const [variantKey, setVariantKey] = useState(item.variants[0].key);
+  const [grind, setGrind] = useState<GrindChoice>("beans");
   const variant = item.variants.find((v) => v.key === variantKey) ?? item.variants[0];
   const available = inStock(variant);
   const multi = item.variants.length > 1;
+  const hasGrind = needsGrindChoice(item.categoryId);
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-n200 bg-n100 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-16px_rgba(14,58,51,0.25)]">
@@ -61,6 +64,23 @@ function ShopCard({ item }: { item: CatalogItem }) {
           </div>
         )}
 
+        {hasGrind && (
+          <div className="mt-4 flex flex-wrap gap-1.5" role="radiogroup" aria-label={l({ en: "Grind", ar: "الطحن" })}>
+            {(["beans", "ground"] as const).map((g) => (
+              <button
+                key={g}
+                type="button"
+                role="radio"
+                aria-checked={grind === g}
+                onClick={() => setGrind(g)}
+                className={`rounded-lg border px-3 py-2 text-xs font-medium transition active:scale-[0.97] ${grind === g ? "border-green bg-green text-sandy" : "border-n300 text-n500 hover:border-green hover:text-green"}`}
+              >
+                {GRIND_LABELS[g][lang]}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
           <div>
             <div className="flex items-baseline gap-2">
@@ -82,7 +102,7 @@ function ShopCard({ item }: { item: CatalogItem }) {
               {isLow(variant) ? <span className="font-medium text-[#9A6B12]">{l({ en: `${variant.stock} left`, ar: `متبقي ${variant.stock}` })}</span> : item.details.weight ? l({ en: `${item.details.weight.en} pack`, ar: `عبوة ${item.details.weight.ar}` }) : null}
             </div>
           </div>
-          <AddToBagButton lineKey={lineKey(item.id, variant.key)} disabled={!available} flyImage={item.image} size="sm" />
+          <AddToBagButton lineKey={lineKey(item.id, hasGrind ? withGrindKey(variant.key, grind) : variant.key)} disabled={!available} flyImage={item.image} size="sm" />
         </div>
       </div>
     </article>
@@ -94,6 +114,7 @@ export default function ShopPage() {
   const l = useLocalized();
   const all = useCatalogStore((s) => s.items);
   const categories = useCatalogStore((s) => s.categories);
+  const customBlendEnabled = useCatalogStore((s) => s.customBlend.enabled);
   const items = all.filter(isLive);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<"featured" | "low" | "high">("featured");
@@ -164,6 +185,29 @@ export default function ShopPage() {
             <p className="text-sm text-n500">{l({ en: "No products in this category yet.", ar: "لا توجد منتجات في هذا التصنيف حالياً." })}</p>
             {filter !== "all" && <button onClick={() => setFilter("all")} className="btn btn-ghost mt-4">{l({ en: "Show all", ar: "عرض الكل" })}</button>}
           </div>
+        )}
+        {customBlendEnabled && (
+          <Reveal>
+            <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-[18px] bg-green p-7 text-sandy shadow-[0_24px_48px_-18px_rgba(14,58,51,0.45)] sm:flex-row sm:items-center md:px-12 md:py-10">
+              <div className="max-w-xl">
+                <p className="text-xs font-semibold tracking-[0.2em] text-sandy/70">
+                  {l({ en: "SIGNATURE BLEND STUDIO", ar: "معمل توليفات ديوان" })}
+                </p>
+                <h2 className="mt-1.5 font-editorial text-3xl font-semibold text-sandy md:text-4xl">
+                  {l({ en: "Want to craft your own ratio?", ar: "تحب تصمّم توليفتك المفضلة بنفسك؟" })}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-sandy/80">
+                  {l({
+                    en: "Blend from Arabica & Robusta single origins, choose each roast and Turkish spices with instant live pricing.",
+                    ar: "اختر محاصيل البن ونسبة كل صنف ودرجة التحميص والتحويجة اللي تناسب ذوقك بسعر لحظي.",
+                  })}
+                </p>
+              </div>
+              <Link href="/custom-blend" className="shrink-0 rounded-full bg-sandy px-7 py-3.5 text-sm font-bold text-green transition hover:bg-white active:scale-[0.98]">
+                {l({ en: "Craft your blend", ar: "صمّم توليفتك الآن" })}
+              </Link>
+            </div>
+          </Reveal>
         )}
       </section>
 

@@ -1,5 +1,6 @@
 import { CATEGORY_IDS, CATEGORY_META, PRODUCTS } from "@/data/products";
 import { DEFAULT_SHIPPING_RATES } from "@/data/shipping";
+import { DEFAULT_CUSTOM_BLEND_CONFIG } from "@/lib/customBlend";
 import { SITE } from "@/lib/site";
 import type { PublicCatalog } from "@/lib/types";
 
@@ -35,5 +36,6 @@ export function fallbackCatalog(): PublicCatalog {
     })),
     shippingRates: DEFAULT_SHIPPING_RATES,
     settings: { storeName: "DIWAN", phone: SITE.phone, whatsapp: SITE.phone, supportEmail: "", orderPrefix: "DW" },
+    customBlend: DEFAULT_CUSTOM_BLEND_CONFIG,
   };
 }

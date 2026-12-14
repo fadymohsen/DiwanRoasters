@@ -1,5 +1,7 @@
 import type { Order } from "@/lib/types";
 import { STATUSES } from "@/components/admin/orderMeta";
+import { BLEND_ROAST_LABELS, COFFEE_TYPE_LABELS, GRIND_LABELS, fmtDec, formatWeight, parseCustomBlendKey } from "@/lib/customBlend";
+import { useCatalogStore } from "@/store/useCatalogStore";
 
 function egp(amount: number): string {
   return amount.toLocaleString("en-EG", { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " EGP";
@@ -40,18 +42,41 @@ export function printReceipt(order: Order, lang: "en" | "ar"): void {
   const dir = ar ? "rtl" : "ltr";
   const money = ar ? egpAr : egp;
 
+  const cfg = useCatalogStore.getState().customBlend;
   // Items rows
   const itemRows = order.lines
-    .map(
-      (ln) => `
+    .map((ln) => {
+      const custom = parseCustomBlendKey(ln.key, cfg, { allowInactive: true });
+      if (!custom) {
+        return `
       <tr>
         <td>${ln.name[lang]}</td>
         <td class="grey">${ln.variant[lang]}</td>
         <td class="center">${ln.qty}</td>
         <td class="right">${money(ln.price)}</td>
         <td class="right bold">${money(ln.price * ln.qty)}</td>
-      </tr>`,
-    )
+      </tr>`;
+      }
+      const ev = custom.evaluated;
+      const head = `${COFFEE_TYPE_LABELS[ev.coffeeType][lang]} · ${formatWeight(ev.weightGrams, lang)}${ev.grind ? ` · <strong>${GRIND_LABELS[ev.grind][lang]}</strong>` : ""}`;
+      const beanLines = ev.beans
+        .map((b) => `<div>• ${b.bean.name[lang]} (${BLEND_ROAST_LABELS[b.roast][lang]}): <strong>${b.pct}% = ${formatWeight(b.grams, lang)}</strong></div>`)
+        .join("");
+      const spiceLine =
+        ev.coffeeType === "turkish"
+          ? ev.spices.length > 0
+            ? `<div style="margin-top:3px"><strong>${ar ? "التحويجة:" : "Spices:"}</strong> ${ev.spices.map((s) => `${s.spice.name[lang]} (${fmtDec(s.grams)} ${ar ? "جم" : "g"})`).join(" + ")}</div>`
+            : `<div style="margin-top:3px">${ar ? "سادة" : "Plain"}</div>`
+          : "";
+      return `
+      <tr>
+        <td class="bold">${ln.name[lang]}</td>
+        <td style="font-size:12px;line-height:1.55"><div>${head}</div>${beanLines}${spiceLine}</td>
+        <td class="center">${ln.qty}</td>
+        <td class="right">${money(ln.price)}</td>
+        <td class="right bold">${money(ln.price * ln.qty)}</td>
+      </tr>`;
+    })
     .join("");
 
   const discountRow =

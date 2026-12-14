@@ -76,7 +76,7 @@ export default function OrderSummary({ showItems = false, promoField = true }: {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-green">{item.name[lang]}</span>
-                <span className="text-xs text-n400">{variant.label[lang]}</span>
+                <span className="block text-xs leading-relaxed text-n400">{variant.label[lang]}</span>
               </span>
               <bdi className="font-medium text-green">{money(variant.price * qty, lang)}</bdi>
             </li>

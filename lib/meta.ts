@@ -21,6 +21,13 @@ export const PAGES: Record<string, Entry> = {
       ar: "تسوّق توليفات قهوة ديوان: قهوة تركي وإسبريسو وقهوة منكهة. عبوات 200 جم مع توصيل لأنحاء مصر.",
     },
   },
+  "/custom-blend": {
+    title: { en: "Craft Your Custom Blend", ar: "صمّم توليفتك الخاصة" },
+    description: {
+      en: "Design your own Turkish or espresso coffee blend from 9 Arabica and Robusta origins, custom ratios, roast levels and spices.",
+      ar: "صمّم توليفة قهوتك التركي أو الإسبريسو بنفسك من 9 محاصيل أرابيكا وروبوستا مع تحديد النسب والتحميص والتحويجة.",
+    },
+  },
   "/our-story": {
     title: { en: "Our story", ar: "حكايتنا" },
     description: {

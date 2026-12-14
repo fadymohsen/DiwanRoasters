@@ -6,6 +6,18 @@ import type {
   PublicCatalog, ShippingRate, StoreCategory, StoreSettings,
 } from "@/lib/types";
 import { useToastStore } from "@/store/useToastStore";
+import {
+  CUSTOM_BLEND_ID,
+  CUSTOM_BLEND_IMAGE,
+  DEFAULT_CUSTOM_BLEND_CONFIG,
+  GRIND_LABELS,
+  isCustomBlendKey,
+  needsGrindChoice,
+  normalizeCustomBlendConfig,
+  parseCustomBlendKey,
+  splitGrindKey,
+  type CustomBlendConfig,
+} from "@/lib/customBlend";
 
 // The types live in lib/types.ts so the server can use them too. They are re-exported here for the existing imports.
 export type {
@@ -42,6 +54,7 @@ interface CatalogState {
   discounts: Discount[];
   shippingRates: ShippingRate[];
   settings: StoreSettings;
+  customBlend: CustomBlendConfig;
   /** the storefront catalog has arrived (or the built-in fallback is showing) */
   ready: boolean;
   /** the back-office data has arrived */
@@ -62,6 +75,7 @@ interface CatalogState {
   upsertRate: (r: ShippingRate) => Promise<string | null>;
   deleteRate: (id: string) => Promise<string | null>;
   updateSettings: (patch: Partial<StoreSettings>) => Promise<string | null>;
+  updateCustomBlend: (cfg: CustomBlendConfig) => Promise<string | null>;
   refundOrder: (id: string, amount: number, reason: string, restock: boolean) => Promise<string | null>;
   markMessageRead: (id: string) => void;
   createOrder: (req: OrderRequest & { shippingPrice?: number }) => Promise<Order>;
@@ -103,15 +117,24 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
     discounts: [],
     shippingRates: [],
     settings: EMPTY_SETTINGS,
+    customBlend: DEFAULT_CUSTOM_BLEND_CONFIG,
     ready: false,
     adminReady: false,
 
-    setPublic: (c) => set({ items: c.items, categories: c.categories, shippingRates: c.shippingRates, settings: c.settings, ready: true }),
+    setPublic: (c) =>
+      set({
+        items: c.items,
+        categories: c.categories,
+        shippingRates: c.shippingRates,
+        settings: c.settings,
+        customBlend: normalizeCustomBlendConfig(c.customBlend),
+        ready: true,
+      }),
 
     loadAdmin: async () => {
       try {
         const d = await adminApi<AdminData>("GET", "/api/admin/data");
-        set({ ...d, ready: true, adminReady: true });
+        set({ ...d, customBlend: normalizeCustomBlendConfig(d.customBlend), ready: true, adminReady: true });
       } catch (e) {
         useToastStore.getState().push(e instanceof Error ? e.message : "Could not load the data", "error");
       }
@@ -182,6 +205,15 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
       return save(async () => set({ settings: (await adminApi<{ settings: StoreSettings }>("PUT", "/api/admin/settings", patch)).settings }));
     },
 
+    updateCustomBlend: (cfg) => {
+      const clean = normalizeCustomBlendConfig(cfg);
+      set({ customBlend: clean });
+      return save(async () => {
+        const res = await adminApi<{ customBlend: CustomBlendConfig }>("PUT", "/api/admin/custom-blend", clean);
+        set({ customBlend: normalizeCustomBlendConfig(res.customBlend) });
+      });
+    },
+
     refundOrder: (id, amount, reason, restock) =>
       save(async () => {
         await adminApi("PATCH", `/api/admin/orders/${encodeURIComponent(id)}`, { action: "refund", amount, reason, restock });
@@ -217,13 +249,62 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
 export const lineKey = (productId: string, variantKey: string) => `${productId}:${variantKey}`;
 export const isLive = (i: CatalogItem) => i.status === "active";
 
-/** Resolve a cart line key to its catalog item and variant. */
-export function resolveLine(items: CatalogItem[], key: string) {
+/** Resolve a cart line key to its catalog item and variant (supports custom blends and `@beans`/`@ground` grind suffixes). */
+export function resolveLine(items: CatalogItem[], key: string, customBlendCfg?: CustomBlendConfig) {
+  if (isCustomBlendKey(key)) {
+    const parsed = parseCustomBlendKey(key, customBlendCfg);
+    if (!parsed) return null;
+    const { evaluated } = parsed;
+    const variant: CatalogVariant = {
+      key: key.slice(CUSTOM_BLEND_ID.length + 1),
+      label: evaluated.summaryLabel,
+      sku: `DW-CUSTOM-${evaluated.coffeeType.toUpperCase().slice(0, 3)}-${evaluated.weightGrams}`,
+      price: evaluated.unitPrice,
+      compareAt: null,
+      cost: null,
+      stock: null,
+      threshold: 5,
+    };
+    const item: CatalogItem = {
+      id: CUSTOM_BLEND_ID,
+      name: evaluated.title,
+      description: evaluated.summaryLabel,
+      categoryId: evaluated.coffeeType,
+      hex: "#0E3A33",
+      art: "#F4ECDC",
+      image: CUSTOM_BLEND_IMAGE,
+      images: [CUSTOM_BLEND_IMAGE],
+      status: "active",
+      tags: ["custom"],
+      details: {
+        steps: { ar: [], en: [] },
+        weight: { ar: `${evaluated.weightGrams} جم`, en: `${evaluated.weightGrams} g` },
+        illustration: "",
+        showCard: false,
+      },
+      variants: [variant],
+    };
+    return { item, variant };
+  }
+
   const i = key.indexOf(":");
   const [id, vk] = [key.slice(0, i), key.slice(i + 1)];
+  const { baseKey, grind } = splitGrindKey(vk);
   const item = items.find((x) => x.id === id);
-  const variant = item?.variants.find((v) => v.key === vk);
-  return item && variant ? { item, variant } : null;
+  const baseVariant = item?.variants.find((v) => v.key === baseKey);
+  if (!item || !baseVariant) return null;
+  if (grind && needsGrindChoice(item.categoryId)) {
+    const variant: CatalogVariant = {
+      ...baseVariant,
+      key: vk,
+      label: {
+        ar: `${baseVariant.label.ar} · ${GRIND_LABELS[grind].ar}`,
+        en: `${baseVariant.label.en} · ${GRIND_LABELS[grind].en}`,
+      },
+    };
+    return { item, variant };
+  }
+  return { item, variant: baseVariant };
 }
 
 export const inStock = (v: CatalogVariant) => v.stock === null || v.stock > 0;

@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { normalizeCustomBlendConfig, type CustomBlendConfig } from "@/lib/customBlend";
 import { query } from "@/lib/server/db";
 import type {
   Adjustment, AdminData, CatalogItem, Discount, Message, Order, PublicCatalog, ShippingRate, StoreCategory, StoreSettings,
@@ -106,6 +107,11 @@ export async function readSettings(): Promise<StoreSettings> {
   return s;
 }
 
+export async function readCustomBlendConfig(): Promise<CustomBlendConfig> {
+  const rows = await query("SELECT value FROM settings WHERE key = 'custom_blend'");
+  return normalizeCustomBlendConfig(rows[0]?.value);
+}
+
 export const readDiscounts = async () => (await query("SELECT * FROM discounts ORDER BY code")).map(toDiscount);
 
 /** What visitors see. Cached, and refreshed whenever the back office changes anything. */
@@ -113,24 +119,31 @@ export async function getPublicCatalog(): Promise<PublicCatalog> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
-  const [items, categories, shippingRates, settings] = await Promise.all([readItems(true), readCategories(true), readRates(true), readSettings()]);
-  return { items, categories, shippingRates, settings };
+  const [items, categories, shippingRates, settings, customBlend] = await Promise.all([
+    readItems(true),
+    readCategories(true),
+    readRates(true),
+    readSettings(),
+    readCustomBlendConfig(),
+  ]);
+  return { items, categories, shippingRates, settings, customBlend };
 }
 
 /** Everything the back office needs. Never cached. */
 export async function getAdminData(): Promise<AdminData> {
-  const [items, categories, shippingRates, settings, orders, messages, adjustments, discounts] = await Promise.all([
+  const [items, categories, shippingRates, settings, customBlend, orders, messages, adjustments, discounts] = await Promise.all([
     readItems(false),
     readCategories(false),
     readRates(false),
     readSettings(),
+    readCustomBlendConfig(),
     query("SELECT * FROM orders ORDER BY created_at DESC LIMIT 2000"),
     query("SELECT * FROM messages ORDER BY created_at DESC LIMIT 500"),
     query("SELECT * FROM adjustments ORDER BY at DESC LIMIT 1000"),
     readDiscounts(),
   ]);
   return {
-    items, categories, shippingRates, settings, discounts,
+    items, categories, shippingRates, settings, customBlend, discounts,
     orders: orders.map(toOrder),
     messages: messages.map(toMessage),
     adjustments: adjustments.map(toAdjustment),
