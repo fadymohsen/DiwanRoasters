@@ -57,13 +57,6 @@ export default function OurStoryPage() {
     { t: l({ en: "Simplicity", ar: "البساطة" }), d: l({ en: "We respect your time: a clear choice, with no complication.", ar: "نحترم وقتك: اختيار واضح بلا تعقيد." }) },
   ];
 
-  const people = [
-    { t: l({ en: "The calm ritualist", ar: "الهادئ" }), d: l({ en: "Loves the ritual and the simplicity.", ar: "يحب الطقس والبساطة." }) },
-    { t: l({ en: "The daily drinker", ar: "اليومي" }), d: l({ en: "Wants the same good cup, every day.", ar: "يريد الفنجان الجيد نفسه كل يوم." }) },
-    { t: l({ en: "The gift buyer", ar: "الهدية" }), d: l({ en: "Cares about how it arrives.", ar: "يهتم بشكل الهدية وطريقة تقديمها." }) },
-    { t: l({ en: "The explorer", ar: "المستكشف" }), d: l({ en: "Reads the details before choosing.", ar: "يقرأ التفاصيل قبل أن يختار." }) },
-  ];
-
   return (
     <main id="main" data-header-solid className="page-in relative bg-sandy">
       <HeaderNav />
@@ -160,22 +153,6 @@ export default function OurStoryPage() {
         </div>
       </section>
 
-      {/* People */}
-      <section className="bg-sand-deep/50 py-16 md:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 md:px-12">
-          <Reveal><h2 className="font-editorial text-3xl font-semibold text-green md:text-5xl">{l({ en: "Who we pour for", ar: "لمن نُعدّ القهوة" })}</h2></Reveal>
-          <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {people.map((p, i) => (
-              <Reveal key={p.t} delay={i * 0.06}>
-                <li className="border-t-2 border-green pt-4">
-                  <p className="font-editorial text-2xl font-semibold text-green">{p.t}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-n500">{p.d}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
 
       {/* Close */}
       <section className="bg-green py-24 text-center text-sandy md:py-36">
