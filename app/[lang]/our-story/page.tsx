@@ -177,21 +177,6 @@ export default function OurStoryPage() {
         </div>
       </section>
 
-      {/* What's next */}
-      <section className="mx-auto max-w-[1320px] px-5 py-20 md:px-12 md:py-32">
-        <Reveal>
-          <h2 className="max-w-3xl font-editorial text-4xl font-semibold leading-tight text-green md:text-6xl">{l({ en: "And one day, a door you can walk through", ar: "ومستقبلاً: مقهى تزورنا فيه" })}</h2>
-          <p className="mt-5 max-w-xl text-base leading-[1.8] text-n500 md:text-lg">{l({ en: "A café and roastery is a future direction for DIWAN: a deep green awning, warm wood, and calm natural materials.", ar: "مقهى ومحمصة ديوان فكرة للمستقبل: مظلة خضراء داكنة وخشب دافئ وخامات طبيعية هادئة." })}</p>
-        </Reveal>
-        <div className="mt-10 grid gap-3 md:h-[30rem] md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:grid-rows-2">
-          {/* eslint-disable @next/next/no-img-element */}
-          <Reveal className="md:row-span-2"><img src={`${P}/shopfront-exterior.webp`} alt={l({ en: "Concept: the DIWAN café front", ar: "تصور: واجهة مقهى ديوان" })} loading="lazy" className="h-64 w-full rounded-[14px] object-cover md:h-full" /></Reveal>
-          <Reveal delay={0.08}><img src={`${P}/shopfront-bar.webp`} alt={l({ en: "Concept: the coffee bar", ar: "تصور: بار القهوة" })} loading="lazy" className="h-44 w-full rounded-[14px] object-cover md:h-full" /></Reveal>
-          <Reveal delay={0.16}><img src={`${P}/shopfront-seating.webp`} alt={l({ en: "Concept: the seating area", ar: "تصور: منطقة الجلوس" })} loading="lazy" className="h-44 w-full rounded-[14px] object-cover md:h-full" /></Reveal>
-          {/* eslint-enable @next/next/no-img-element */}
-        </div>
-      </section>
-
       {/* Close */}
       <section className="bg-green py-24 text-center text-sandy md:py-36">
         <Reveal>
