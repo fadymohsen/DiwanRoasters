@@ -44,6 +44,13 @@ export const PAGES: Record<string, Entry> = {
   },
   "/cart": { title: { en: "Your bag", ar: "سلتك" }, description: { en: "Review the blends in your bag.", ar: "راجع التوليفات في سلتك." } },
   "/checkout": { title: { en: "Checkout", ar: "إتمام الطلب" }, description: { en: "Place your order.", ar: "أكمل طلبك." } },
+  "/make-your-blend": {
+    title: { en: "Make Your Blend", ar: "اصنع توليفتك" },
+    description: {
+      en: "Design your own DIWAN coffee blend step by step: espresso or Turkish, choose your bean, roast and weight. Order at shop prices with delivery across Egypt.",
+      ar: "صمّم توليفة القهوة الخاصة بك من ديوان خطوة بخطوة: إسبريسو أو قهوة تركي، اختار الحبوب والتحميص والكمية. اطلب بأسعار المتجر مع توصيل لأنحاء مصر.",
+    },
+  },
   "/gift-box": {
     title: { en: "Gift Box", ar: "بوكس الهدايا" },
     description: {
