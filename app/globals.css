@@ -45,6 +45,7 @@
 html {
   background: var(--diwan-sandy);
   scrollbar-gutter: stable;
+  overflow-x: clip;
 }
 
 body {

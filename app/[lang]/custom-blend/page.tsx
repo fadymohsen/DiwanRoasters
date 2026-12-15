@@ -445,12 +445,12 @@ export default function CustomBlendPage() {
   };
 
   return (
-    <main id="main" className="page-in relative min-h-screen bg-sand">
+    <main id="main" className="page-in relative min-h-screen w-full overflow-x-clip bg-sand">
       <HeaderNav />
       <CartDrawer />
 
       {/* Hero Header */}
-      <section className="mx-auto max-w-[1440px] px-5 pb-8 pt-32 md:px-16 md:pt-40">
+      <section className="mx-auto w-full max-w-[1440px] px-4 pb-8 pt-28 sm:px-5 md:px-16 md:pt-40">
         <Reveal>
           <p className="font-latin text-xs tracking-[0.26em] text-carnelian">
             {l({ en: "DIWAN ROASTERY STUDIO", ar: "معمل توليفات ديوان" })}
@@ -490,7 +490,7 @@ export default function CustomBlendPage() {
                 )}
               </div>
               {livePresets.length > 0 && (
-                <div className="flex gap-2.5 overflow-x-auto pb-2">
+                <div className="flex w-full max-w-full min-w-0 gap-2.5 overflow-x-auto pb-2">
                   {livePresets.map((pr) => (
                     <button
                       key={pr.id}
@@ -510,12 +510,12 @@ export default function CustomBlendPage() {
       </section>
 
       {/* Main Studio Grid */}
-      <section className="mx-auto max-w-[1440px] px-5 pb-24 md:px-16">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+      <section className="mx-auto w-full max-w-[1440px] px-4 pb-24 sm:px-5 md:px-16">
+        <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
           {/* ─────────────── LEFT: INTERACTIVE STEPS ─────────────── */}
-          <div className="space-y-8">
+          <div className="min-w-0 space-y-6 sm:space-y-8">
             {/* STEP 1: Coffee Type, Grind (for Espresso), and Redesigned Precision Weight Picker */}
-            <div className="rounded-[14px] border border-n200 bg-n100 p-5 sm:p-7">
+            <div className="min-w-0 rounded-[14px] border border-n200 bg-n100 p-4 sm:p-7">
               <div className="flex items-center gap-3">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green text-sm font-bold text-sandy">
                   <bdi>1</bdi>
@@ -649,7 +649,7 @@ export default function CustomBlendPage() {
                     {l({ en: "Or enter any custom weight:", ar: "أو اكتب الوزن الذي تريده مباشرةً:" })}
                   </span>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
                     <div
                       className={`inline-flex items-center rounded-xl border-2 bg-n100 p-1 transition ${
                         !weightValid
@@ -662,7 +662,7 @@ export default function CustomBlendPage() {
                         onClick={() => stepWeight(-1)}
                         disabled={weight <= cfg.minWeight}
                         aria-label={l({ en: "Decrease weight", ar: "تقليل الوزن" })}
-                        className="grid h-9 w-9 place-items-center rounded-lg text-green transition hover:bg-green hover:text-sandy active:scale-95 disabled:opacity-35"
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-green transition hover:bg-green hover:text-sandy active:scale-95 disabled:opacity-35"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
@@ -679,7 +679,7 @@ export default function CustomBlendPage() {
                         }}
                         placeholder={unit === "kg" ? "1" : "200"}
                         aria-invalid={!weightValid}
-                        className="w-20 bg-transparent px-2 text-center text-base font-bold text-green outline-none"
+                        className="w-16 bg-transparent px-1.5 text-center text-base font-bold text-green outline-none sm:w-20 sm:px-2"
                       />
 
                       <button
@@ -730,7 +730,7 @@ export default function CustomBlendPage() {
             </div>
 
             {/* STEP 2: Choose Beans */}
-            <div className="rounded-[14px] border border-n200 bg-n100 p-5 sm:p-7">
+            <div className="min-w-0 rounded-[14px] border border-n200 bg-n100 p-4 sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green text-sm font-bold text-sandy">
@@ -783,7 +783,7 @@ export default function CustomBlendPage() {
             </div>
 
             {/* STEP 3: Blend Ratios & Per-Bean Independent Roast */}
-            <div className="rounded-[14px] border border-n200 bg-n100 p-5 sm:p-7">
+            <div className="min-w-0 rounded-[14px] border border-n200 bg-n100 p-4 sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green text-sm font-bold text-sandy">
@@ -911,7 +911,7 @@ export default function CustomBlendPage() {
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center gap-3">
+                        <div className="mt-4 flex min-w-0 items-center gap-2 sm:gap-3">
                           <input
                             type="range"
                             min={1}
@@ -920,9 +920,9 @@ export default function CustomBlendPage() {
                             value={pct}
                             aria-label={l({ en: `${bean.name.en} percentage`, ar: `نسبة ${bean.name.ar}` })}
                             onChange={(e) => setBeanPct(bean.id, Number(e.target.value))}
-                            className="h-2 flex-1 cursor-pointer accent-[#0E3A33]"
+                            className="h-2 min-w-0 flex-1 cursor-pointer accent-[#0E3A33]"
                           />
-                          <div className="flex items-center rounded-xl border border-n300 bg-n100 px-3 py-1.5 focus-within:border-green">
+                          <div className="flex shrink-0 items-center rounded-xl border border-n300 bg-n100 px-2.5 py-1.5 focus-within:border-green sm:px-3">
                             <input
                               type="text"
                               inputMode="numeric"
@@ -961,7 +961,7 @@ export default function CustomBlendPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.22 }}
-                  className="rounded-[14px] border border-n200 bg-n100 p-5 sm:p-7"
+                  className="min-w-0 rounded-[14px] border border-n200 bg-n100 p-4 sm:p-7"
                 >
                   <div className="flex items-center gap-3">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-green text-sm font-bold text-sandy">
@@ -1056,10 +1056,10 @@ export default function CustomBlendPage() {
           </div>
 
           {/* ─────────────── RIGHT: STICKY LIVE BLEND SUMMARY ─────────────── */}
-          <aside className="lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[18px] bg-green text-sandy shadow-[0_24px_50px_-18px_rgba(14,58,51,0.55)]">
-              <div className="border-b border-sandy/15 bg-[radial-gradient(circle_at_50%_25%,rgba(205,167,108,0.16),transparent_68%)] px-6 pb-6 pt-7">
-                <div className="flex items-center justify-between text-xs text-sandy/75">
+          <aside className="min-w-0 w-full lg:sticky lg:top-24">
+            <div className="w-full overflow-hidden rounded-[18px] bg-green text-sandy shadow-[0_24px_50px_-18px_rgba(14,58,51,0.55)]">
+              <div className="border-b border-sandy/15 bg-[radial-gradient(circle_at_50%_25%,rgba(205,167,108,0.16),transparent_68%)] px-4 pb-6 pt-6 sm:px-6 sm:pt-7">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-sandy/75">
                   <span>{l({ en: "YOUR LIVE BLEND", ar: "ملخص توليفتك" })}</span>
                   <span>
                     <bdi>{COFFEE_TYPE_LABELS[coffeeType][lang]}</bdi> · <bdi>{formatWeight(weight, lang)}</bdi>
@@ -1096,7 +1096,7 @@ export default function CustomBlendPage() {
                 )}
               </div>
 
-              <div className="space-y-5 p-6">
+              <div className="space-y-5 p-4 sm:p-6">
                 <div>
                   <label htmlFor="blend-name" className="block text-xs font-semibold text-sandy/85">
                     {l({ en: "Name your blend (optional)", ar: "سمِّ توليفتك الخاصة (اختياري)" })}
@@ -1145,7 +1145,7 @@ export default function CustomBlendPage() {
                     <ul className="divide-y divide-sandy/10">
                       {ev.beans.map((b) => (
                         <li key={b.bean.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
-                          <div>
+                          <div className="min-w-0">
                             <span className="font-semibold text-sandy">
                               <bdi>{b.pct}%</bdi> {b.bean.name[lang]}
                             </span>
