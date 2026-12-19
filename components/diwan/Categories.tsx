@@ -9,16 +9,17 @@ import { isLive, useCatalogStore } from "@/store/useCatalogStore";
 
 /** The three coffee families, right under the hero: Turkish, espresso and flavored. */
 export function Categories() {
-  const ar = useLangStore((s) => s.lang) === "ar";
+  const lang = useLangStore((s) => s.lang);
   const items = useCatalogStore((s) => s.items);
+  const copy = useCatalogStore((s) => s.siteContent.categories);
   const categories = useCatalogStore((s) => s.categories).filter((c) => items.some((i) => isLive(i) && i.categoryId === c.id));
   const tilt = [-2, 1.5, -1.5];
   return (
     <section id="categories" className="bg-sand py-16 md:py-24" aria-labelledby="categories-h">
       <div className="wrap text-center">
-        <SplitText as="h2" text={ar ? "اختر فنجانك" : "Choose your cup"} className="block font-serif text-4xl font-bold leading-tight text-green md:text-6xl" />
+        <SplitText as="h2" text={copy.title[lang]} className="block font-serif text-4xl font-bold leading-tight text-green md:text-6xl" />
         <Reveal delay={0.1}>
-          <p className="mx-auto mt-3 max-w-md text-ink/75">{ar ? "اختر نوع القهوة، ثم اختر توليفتك." : "Pick a family of coffee, then find your blend."}</p>
+          <p className="mx-auto mt-3 max-w-md text-ink/75">{copy.subtitle[lang]}</p>
         </Reveal>
 
         <div className="mt-10 grid grid-cols-3 gap-2 md:flex md:flex-wrap md:items-start md:justify-center md:gap-8">
@@ -28,7 +29,7 @@ export function Categories() {
         </div>
 
         <Reveal delay={0.15}>
-          <Link href="/shop" className="btn btn-primary mt-10">{ar ? "تصفّح كل المنتجات" : "Browse all products"}</Link>
+          <Link href="/shop" className="btn btn-primary mt-10">{copy.ctaLabel[lang]}</Link>
         </Reveal>
       </div>
     </section>

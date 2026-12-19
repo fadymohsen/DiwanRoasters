@@ -18,6 +18,7 @@ import {
   splitGrindKey,
   type CustomBlendConfig,
 } from "@/lib/customBlend";
+import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from "@/lib/siteContent";
 
 // The types live in lib/types.ts so the server can use them too. They are re-exported here for the existing imports.
 export type {
@@ -55,6 +56,7 @@ interface CatalogState {
   shippingRates: ShippingRate[];
   settings: StoreSettings;
   customBlend: CustomBlendConfig;
+  siteContent: SiteContent;
   /** the storefront catalog has arrived (or the built-in fallback is showing) */
   ready: boolean;
   /** the back-office data has arrived */
@@ -76,6 +78,7 @@ interface CatalogState {
   deleteRate: (id: string) => Promise<string | null>;
   updateSettings: (patch: Partial<StoreSettings>) => Promise<string | null>;
   updateCustomBlend: (cfg: CustomBlendConfig) => Promise<string | null>;
+  updateSiteContent: (content: SiteContent) => Promise<string | null>;
   refundOrder: (id: string, amount: number, reason: string, restock: boolean) => Promise<string | null>;
   markMessageRead: (id: string) => void;
   createOrder: (req: OrderRequest & { shippingPrice?: number }) => Promise<Order>;
@@ -118,6 +121,7 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
     shippingRates: [],
     settings: EMPTY_SETTINGS,
     customBlend: DEFAULT_CUSTOM_BLEND_CONFIG,
+    siteContent: DEFAULT_SITE_CONTENT,
     ready: false,
     adminReady: false,
 
@@ -128,13 +132,20 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
         shippingRates: c.shippingRates,
         settings: c.settings,
         customBlend: normalizeCustomBlendConfig(c.customBlend),
+        siteContent: normalizeSiteContent(c.siteContent),
         ready: true,
       }),
 
     loadAdmin: async () => {
       try {
         const d = await adminApi<AdminData>("GET", "/api/admin/data");
-        set({ ...d, customBlend: normalizeCustomBlendConfig(d.customBlend), ready: true, adminReady: true });
+        set({
+          ...d,
+          customBlend: normalizeCustomBlendConfig(d.customBlend),
+          siteContent: normalizeSiteContent(d.siteContent),
+          ready: true,
+          adminReady: true,
+        });
       } catch (e) {
         useToastStore.getState().push(e instanceof Error ? e.message : "Could not load the data", "error");
       }
@@ -211,6 +222,15 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
       return save(async () => {
         const res = await adminApi<{ customBlend: CustomBlendConfig }>("PUT", "/api/admin/custom-blend", clean);
         set({ customBlend: normalizeCustomBlendConfig(res.customBlend) });
+      });
+    },
+
+    updateSiteContent: (content) => {
+      const clean = normalizeSiteContent(content);
+      set({ siteContent: clean });
+      return save(async () => {
+        const res = await adminApi<{ siteContent: SiteContent }>("PUT", "/api/admin/content", clean);
+        set({ siteContent: normalizeSiteContent(res.siteContent) });
       });
     },
 

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, Boxes, ExternalLink, Loader2, LogOut, Menu, Package, Percent, Search, Settings, ShoppingCart, Sliders, Tags, Truck, Users, X } from "lucide-react";
+import { BarChart3, Boxes, ExternalLink, FileText, Loader2, LogOut, Menu, Package, Percent, Search, Settings, ShoppingCart, Sliders, Tags, Truck, Users, X } from "lucide-react";
 import { useCatalogStore } from "@/store/useCatalogStore";
 import { useTrap } from "@/lib/useTrap";
 import { useLangStore, useLocalized } from "@/lib/i18n";
@@ -34,6 +34,7 @@ const GROUPS = [
     en: "Store", ar: "المتجر",
     items: [
       { href: "/admin/shipping", icon: Truck, en: "Shipping", ar: "الشحن" },
+      { href: "/admin/content", icon: FileText, en: "Content", ar: "المحتوى والأقسام" },
       { href: "/admin/settings", icon: Settings, en: "Settings", ar: "الإعدادات" },
     ],
   },

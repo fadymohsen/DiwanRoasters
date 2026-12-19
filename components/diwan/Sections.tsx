@@ -15,6 +15,7 @@ export function Story() {
   const lang = useLangStore((s) => s.lang);
   const ar = lang === "ar";
   const items = useCatalogStore((s) => s.items);
+  const brandQuote = useCatalogStore((s) => s.siteContent.storyPage.brandQuote);
   const [active, setActive] = useState<string>(PERSONAS[0].id);
   const persona = PERSONAS.find((x) => x.id === active) ?? PERSONAS[0];
   // suggestions that were removed or switched off in the back office simply drop out
@@ -28,7 +29,7 @@ export function Story() {
           <img src="/assets/diwan/Diwan_Arch_Green_tight.png" alt="" aria-hidden="true" className="mb-8 h-10 w-auto" />
           <SplitText as="h2" text={ar ? "حكايتنا" : "Our story"} className="block font-serif text-6xl font-bold leading-[0.95] text-green md:text-8xl" />
           <Reveal delay={0.15}>
-            <blockquote className="mt-8 font-serif text-xl leading-[1.75] text-ink/85 md:text-[1.7rem] md:leading-[1.7]">{BRAND_STORY[lang]}</blockquote>
+            <blockquote className="mt-8 font-serif text-xl leading-[1.75] text-ink/85 md:text-[1.7rem] md:leading-[1.7]">{brandQuote[lang] || BRAND_STORY[lang]}</blockquote>
           </Reveal>
           <Reveal delay={0.25}>
             <Magnetic className="mt-10 inline-block">

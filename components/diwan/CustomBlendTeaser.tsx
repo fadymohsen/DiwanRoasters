@@ -5,12 +5,13 @@ import { ArrowRight, Flame, Scale, Sliders } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/motion";
 import { useCatalogStore } from "@/store/useCatalogStore";
-import { useLangStore, useLocalized } from "@/lib/i18n";
+import { useLangStore } from "@/lib/i18n";
 
 export default function CustomBlendTeaser() {
-  const l = useLocalized();
   const ar = useLangStore((s) => s.lang) === "ar";
+  const lang = useLangStore((s) => s.lang);
   const enabled = useCatalogStore((s) => s.customBlend.enabled);
+  const copy = useCatalogStore((s) => s.siteContent.customBlendTeaser);
   if (!enabled) return null;
 
   const pillars = [
@@ -39,18 +40,15 @@ export default function CustomBlendTeaser() {
             <div>
               <Reveal>
                 <p className="text-xs font-semibold tracking-[0.2em] text-sandy/75">
-                  {l({ en: "SIGNATURE BLEND STUDIO", ar: "معمل توليفات ديوان" })}
+                  {copy.eyebrow[lang]}
                 </p>
                 <SplitText
                   as="h2"
-                  text={l({ en: "Craft your own blend", ar: "صمّم توليفتك المفضلة بنفسك" })}
+                  text={copy.title[lang]}
                   className="mt-2 block font-serif text-4xl font-bold leading-tight text-sandy md:text-6xl"
                 />
                 <p className="mt-4 max-w-xl text-base leading-relaxed text-sandy/80">
-                  {l({
-                    en: "Choose Turkish or Espresso, blend from nine single-origin beans, pick each origin's roast and Turkish spices, and name the cup after yourself.",
-                    ar: "اختر قهوة تركي أو إسبريسو، وادمج من تسعة محاصيل بن بنسبك الخاصة ودرجة التحميص والتحويجة اللي على مزاجك، وسمِّ التوليفة باسمك.",
-                  })}
+                  {copy.body[lang]}
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -58,7 +56,7 @@ export default function CustomBlendTeaser() {
                     href="/custom-blend"
                     className="inline-flex items-center gap-2.5 rounded-full bg-sandy px-7 py-3.5 text-sm font-bold text-green transition hover:bg-white active:scale-[0.98]"
                   >
-                    <span>{l({ en: "Design your blend", ar: "ابدأ تصميم توليفتك" })}</span>
+                    <span>{copy.ctaLabel[lang]}</span>
                     <ArrowRight className={`h-4 w-4 ${ar ? "rotate-180" : ""}`} />
                   </Link>
                 </div>
@@ -76,8 +74,8 @@ export default function CustomBlendTeaser() {
                       <Icon className="h-5 w-5" />
                     </span>
                     <div>
-                      <p className="font-semibold text-sandy">{l(t)}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-sandy/75">{l(d)}</p>
+                      <p className="font-semibold text-sandy">{t[lang]}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-sandy/75">{d[lang]}</p>
                     </div>
                   </li>
                 ))}

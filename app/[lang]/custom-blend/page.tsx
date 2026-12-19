@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/ui/LocLink";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, Flame, Leaf, Minus, Plus, RotateCcw, Scale, ShoppingBag, Sliders } from "lucide-react";
@@ -21,11 +21,24 @@ import {
   formatWeight,
   type BlendBean,
   type BlendCoffeeType,
-  type BlendPreset,
   type BlendRoast,
   type CustomBlendBeanPick,
   type GrindChoice,
 } from "@/lib/customBlend";
+
+const DRAFT_KEY = "diwan-custom-blend-draft-v1";
+
+interface BlendDraft {
+  coffeeType: BlendCoffeeType;
+  unit: "g" | "kg";
+  weightText: string;
+  grind: GrindChoice;
+  picks: CustomBlendBeanPick[];
+  spicedMode: "plain" | "spiced";
+  spices: string[];
+  blendName: string;
+  qty: number;
+}
 import { money } from "@/lib/format";
 import { useLangStore, useLocalized } from "@/lib/i18n";
 import { useCatalogStore } from "@/store/useCatalogStore";
@@ -130,16 +143,6 @@ export default function CustomBlendPage() {
 
   const liveBeans = useMemo(() => cfg.beans.filter((b) => b.active !== false && allowedRoasts(b).length > 0), [cfg.beans]);
   const liveSpices = useMemo(() => cfg.spices.filter((s) => s.active !== false), [cfg.spices]);
-  const livePresets = useMemo(
-    () =>
-      cfg.presets.filter(
-        (p) =>
-          p.active !== false &&
-          (p.type === "turkish" ? cfg.enableTurkish : cfg.enableEspresso) &&
-          p.beans.every((pk) => liveBeans.some((b) => b.id === pk.id)),
-      ),
-    [cfg.presets, cfg.enableTurkish, cfg.enableEspresso, liveBeans],
-  );
 
   const availableTypes = useMemo(() => {
     const out: BlendCoffeeType[] = [];
@@ -191,19 +194,59 @@ export default function CustomBlendPage() {
   };
 
   const [grind, setGrind] = useState<GrindChoice>("beans");
-  const [picks, setPicks] = useState<CustomBlendBeanPick[]>(() => {
-    const first = livePresets[0];
-    if (first && first.beans.length > 0) return first.beans.map((x) => ({ ...x }));
-    const b0 = liveBeans[0];
-    return b0 ? [{ id: b0.id, pct: 100, r: allowedRoasts(b0)[0] }] : [];
-  });
-  const [spicedMode, setSpicedMode] = useState<"plain" | "spiced">(() =>
-    livePresets[0]?.spices?.length ? "spiced" : "plain",
-  );
-  const [spices, setSpices] = useState<string[]>(() => livePresets[0]?.spices ?? []);
+  const [picks, setPicks] = useState<CustomBlendBeanPick[]>([]);
+  const [spicedMode, setSpicedMode] = useState<"plain" | "spiced">("plain");
+  const [spices, setSpices] = useState<string[]>([]);
   const [blendName, setBlendName] = useState("");
   const [qty, setQty] = useState(1);
   const [copied, setCopied] = useState(false);
+
+  // Restore draft from sessionStorage on reload without triggering hydration mismatches
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        const raw = window.sessionStorage.getItem(DRAFT_KEY);
+        if (raw) {
+          const d = JSON.parse(raw) as Partial<BlendDraft>;
+          if (d.coffeeType === "turkish" || d.coffeeType === "espresso") setCoffeeType(d.coffeeType);
+          if (d.unit === "g" || d.unit === "kg") setUnit(d.unit);
+          if (typeof d.weightText === "string" && d.weightText.trim()) setWeightText(d.weightText);
+          if (d.grind === "beans" || d.grind === "ground") setGrind(d.grind);
+          if (Array.isArray(d.picks)) {
+            setPicks(
+              d.picks.filter(
+                (p): p is CustomBlendBeanPick =>
+                  !!p &&
+                  typeof p.id === "string" &&
+                  typeof p.pct === "number" &&
+                  (p.r === "light" || p.r === "medium" || p.r === "dark"),
+              ),
+            );
+          }
+          if (d.spicedMode === "plain" || d.spicedMode === "spiced") setSpicedMode(d.spicedMode);
+          if (Array.isArray(d.spices)) setSpices(d.spices.filter((x): x is string => typeof x === "string"));
+          if (typeof d.blendName === "string") setBlendName(d.blendName);
+          if (typeof d.qty === "number" && d.qty >= 1 && d.qty <= 20) setQty(Math.round(d.qty));
+        }
+      } catch {
+        // ignore corrupted or unavailable sessionStorage
+      } finally {
+        restoredRef.current = true;
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    if (!restoredRef.current) return;
+    try {
+      const draft: BlendDraft = { coffeeType, unit, weightText, grind, picks, spicedMode, spices, blendName, qty };
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [coffeeType, unit, weightText, grind, picks, spicedMode, spices, blendName, qty]);
 
   const validPicks = useMemo(
     () =>
@@ -333,21 +376,6 @@ export default function CustomBlendPage() {
     setSpices((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const applyPreset = (pr: BlendPreset) => {
-    setCoffeeType(pr.type);
-    if (pr.grind) setGrind(pr.grind);
-    setPicks(pr.beans.map((b) => ({ ...b })));
-    if (pr.type === "turkish") {
-      if (pr.spices.length > 0) {
-        setSpicedMode("spiced");
-        setSpices([...pr.spices]);
-      } else {
-        setSpicedMode("plain");
-        setSpices([]);
-      }
-    }
-  };
-
   const resetAll = () => {
     setPicks([]);
     setUnit("g");
@@ -356,6 +384,11 @@ export default function CustomBlendPage() {
     setSpices([]);
     setBlendName("");
     setQty(1);
+    try {
+      window.sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   const copyRecipeText = () => {
@@ -398,10 +431,6 @@ export default function CustomBlendPage() {
   const renderBeanCard = (bean: BlendBean) => {
     const selected = validPicks.find((p) => p.id === bean.id);
     const roasts = allowedRoasts(bean);
-    const minP = Math.min(...roasts.map((r) => bean.prices[r] ?? 99));
-    const maxP = Math.max(...roasts.map((r) => bean.prices[r] ?? 0));
-    const priceTag =
-      minP === maxP ? `${fmtDec(minP)} ${ar ? "ج.م / جم" : "EGP / g"}` : `${fmtDec(minP)}–${fmtDec(maxP)} ${ar ? "ج.م / جم" : "EGP / g"}`;
 
     return (
       <button
@@ -436,9 +465,6 @@ export default function CustomBlendPage() {
 
         <div className={`mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-[11px] ${selected ? "border-sandy/20 text-sandy/85" : "border-n200 text-n500"}`}>
           <span>{roasts.map((r) => BLEND_ROAST_LABELS[r][lang]).join(" · ")}</span>
-          <span className="font-semibold">
-            <bdi>{priceTag}</bdi>
-          </span>
         </div>
       </button>
     );
@@ -468,44 +494,18 @@ export default function CustomBlendPage() {
           </p>
         </Reveal>
 
-        {/* Quick Inspiration Presets */}
-        {(livePresets.length > 0 || validPicks.length > 0) && (
-          <Reveal delay={0.08}>
-            <div className="mt-7">
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                {livePresets.length > 0 && (
-                  <span className="text-xs font-semibold text-green">
-                    {l({ en: "Start from a roaster's ratio or build from scratch:", ar: "ابدأ بنسب مقترحة من المحمصة أو صمّم من الصفر:" })}
-                  </span>
-                )}
-                {validPicks.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={resetAll}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-carnelian transition hover:bg-carnelian/10"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    {l({ en: "Start from scratch", ar: "ابدأ من الصفر" })}
-                  </button>
-                )}
-              </div>
-              {livePresets.length > 0 && (
-                <div className="flex w-full max-w-full min-w-0 gap-2.5 overflow-x-auto pb-2">
-                  {livePresets.map((pr) => (
-                    <button
-                      key={pr.id}
-                      type="button"
-                      onClick={() => applyPreset(pr)}
-                      className="shrink-0 rounded-xl border border-n300 bg-n100 px-4 py-2.5 text-start transition hover:border-green hover:bg-sandy/80 active:scale-[0.98]"
-                    >
-                      <span className="block text-sm font-semibold text-green">{pr.label[lang]}</span>
-                      <span className="mt-0.5 block text-[11px] text-n500">{pr.sub[lang]}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Reveal>
+        {/* Reset action when user has started building */}
+        {(validPicks.length > 0 || blendName.trim() || spices.length > 0) && (
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={resetAll}
+              className="inline-flex items-center gap-1.5 rounded-full border border-carnelian/30 bg-carnelian/5 px-3.5 py-1.5 text-xs font-semibold text-carnelian transition hover:bg-carnelian/15"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {l({ en: "Start over", ar: "إعادة البدء من الصفر" })}
+            </button>
+          </div>
         )}
       </section>
 
@@ -864,7 +864,7 @@ export default function CustomBlendPage() {
                 </div>
               ) : (
                 <ul className="mt-5 space-y-4">
-                  {ev.beans.map(({ bean, pct, grams, roast, pricePerGram, subtotal }) => {
+                  {ev.beans.map(({ bean, pct, grams, roast, subtotal }) => {
                     const roasts = allowedRoasts(bean);
                     return (
                       <li key={bean.id} className="rounded-xl border border-n200 bg-sand/40 p-4">
@@ -878,7 +878,7 @@ export default function CustomBlendPage() {
                               </span>
                             </div>
                             <p className="mt-0.5 text-xs text-n500">
-                              <bdi>{formatWeight(grams, lang)}</bdi> × <bdi>{fmtDec(pricePerGram)}</bdi> {ar ? "ج.م" : "EGP"} ={" "}
+                              <bdi>{formatWeight(grams, lang)}</bdi> ·{" "}
                               <strong className="text-green">
                                 <bdi>{fmtDec(subtotal)}</bdi> {ar ? "ج.م" : "EGP"}
                               </strong>
@@ -889,7 +889,6 @@ export default function CustomBlendPage() {
                             <Flame className="me-1 h-3.5 w-3.5 text-carnelian" aria-hidden="true" />
                             {roasts.map((r) => {
                               const active = roast === r;
-                              const rPrice = bean.prices[r] ?? 0;
                               return (
                                 <button
                                   key={r}
@@ -902,9 +901,6 @@ export default function CustomBlendPage() {
                                   }`}
                                 >
                                   {BLEND_ROAST_LABELS[r][lang]}
-                                  <span className={`ms-1 text-[10px] ${active ? "text-sandy/80" : "text-n400"}`}>
-                                    (<bdi>{fmtDec(rPrice)}</bdi>)
-                                  </span>
                                 </button>
                               );
                             })}

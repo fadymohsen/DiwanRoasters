@@ -8,6 +8,7 @@ import CartDrawer from "@/components/layout/CartDrawer";
 import Footer from "@/components/layout/Footer";
 import Reveal from "@/components/ui/Reveal";
 import { Magnetic, SplitText } from "@/components/ui/motion";
+import { useCatalogStore } from "@/store/useCatalogStore";
 import { useLangStore, useLocalized } from "@/lib/i18n";
 
 const P = "/assets/diwan/photo";
@@ -45,17 +46,13 @@ function Chapter({ flip, title, body, media }: { flip?: boolean; title: string; 
 export default function OurStoryPage() {
   const l = useLocalized();
   const lang = useLangStore((s) => s.lang);
+  const sp = useCatalogStore((s) => s.siteContent.storyPage);
   const hero = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
   const heroFade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  const values = [
-    { t: l({ en: "Attention to detail", ar: "العناية بالتفاصيل" }), d: l({ en: "From choosing the bean to closing the box, every step is measured.", ar: "من اختيار الحبة إلى إغلاق البوكس، كل خطوة محسوبة." }) },
-    { t: l({ en: "Honesty in description", ar: "الصدق في الوصف" }), d: l({ en: "What we say about a blend is exactly what you will find in the cup.", ar: "ما نكتبه عن التوليفة هو ما ستجده في الفنجان." }) },
-    { t: l({ en: "Warm hospitality", ar: "كرم الاستقبال" }), d: l({ en: "A host in how we treat you, a craftsman in the details.", ar: "نستقبلك كمضيف، ونصنع كحرفي." }) },
-    { t: l({ en: "Simplicity", ar: "البساطة" }), d: l({ en: "We respect your time: a clear choice, with no complication.", ar: "نحترم وقتك: اختيار واضح بلا تعقيد." }) },
-  ];
+  const values = sp.values.map((v) => ({ t: v.title[lang], d: v.desc[lang] }));
 
   return (
     <main id="main" data-header-solid className="page-in relative bg-sandy">
@@ -66,70 +63,64 @@ export default function OurStoryPage() {
       <section ref={hero} className="relative flex min-h-[100svh] items-end overflow-hidden bg-green">
         <motion.div style={{ y: heroY }} className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${P}/majlis-sofa.webp`} alt={l({ en: "A calm majlis with sofas, a low table and a view over Cairo", ar: "مجلس هادئ بكنبات وطاولة منخفضة وإطلالة على القاهرة" })} className="h-full w-full object-cover" />
+          <img src={sp.heroImage || `${P}/majlis-sofa.webp`} alt={l({ en: "A calm majlis with sofas, a low table and a view over Cairo", ar: "مجلس هادئ بكنبات وطاولة منخفضة وإطلالة على القاهرة" })} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-green via-green/55 to-green/10" aria-hidden="true" />
         </motion.div>
         <motion.div style={{ opacity: heroFade }} className="relative mx-auto w-full max-w-[1320px] px-5 pb-16 md:px-12 md:pb-24">
-          <SplitText as="h1" delay={0.2} stagger={0.1} text={l({ en: "The story begins with a cup", ar: "الحكاية تبدأ بفنجان" })} className="block max-w-4xl font-editorial text-[clamp(3rem,9vw,8rem)] font-semibold leading-[0.95] text-sandy" />
+          <SplitText as="h1" delay={0.2} stagger={0.1} text={sp.heroTitle[lang]} className="block max-w-4xl font-editorial text-[clamp(3rem,9vw,8rem)] font-semibold leading-[0.95] text-sandy" />
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-sandy/85">
-            {l({ en: "DIWAN is a Cairo roastery built on one idea: coffee is a reason to sit together.", ar: "ديوان محمصة قهوة في القاهرة. نؤمن أن الفنجان أجمل حين يجتمع حوله الناس." })}
+            {sp.heroSubtitle[lang]}
           </p>
         </motion.div>
       </section>
 
       <Chapter
-        title={l({ en: "The story begins with the bean", ar: "الحكاية بتبدأ من حبة البن" })}
+        title={sp.chapter1Title[lang]}
         body={
           <>
-            <p>{l({
-              en: "At DIWAN, we believe that great coffee starts with selecting the bean itself. That's why we carefully choose our coffee crops and pay close attention to every roasting detail until we reach the taste we're after. We always strive to maintain consistent quality from cup to cup.",
-              ar: "في ديوان، بنؤمن إن القهوة المميزة بتبدأ من اختيار البن نفسه. عشان كده بنختار محاصيل البن بعناية، وبنهتم بأدق تفاصيل التحميص لحد ما نوصل للطعم اللي بندور عليه. وبنسعى دايمًا للحفاظ على ثبات الجودة من فنجان للتاني.",
-            })}</p>
-            <p>{l({
-              en: "We drew our name from the diwan — the place that used to bring people together for conversation, company and stories. At DIWAN, we believe coffee is not one taste or one method; every person has their own taste, and every gathering has its story.",
-              ar: "استوحينا اسمنا من الديوان، المكان اللي كان بيجمع الناس على القعدة واللمة والحكايات. وفي ديوان بنؤمن إن القهوة مش طعم واحد ولا طريقة واحدة؛ لكل شخص ذوقه، ولكل قعدة حكايتها.",
-            })}</p>
+            <p>{sp.chapter1P1[lang]}</p>
+            <p>{sp.chapter1P2[lang]}</p>
           </>
         }
-        media={<Parallax src={`${P}/friends-majlis.webp`} alt={l({ en: "Four friends sharing coffee in a majlis", ar: "أربعة أصدقاء يتشاركون القهوة في مجلس" })} className="aspect-[4/3] rounded-[14px]" />}
+        media={<Parallax src={sp.chapter1Image || `${P}/friends-majlis.webp`} alt={l({ en: "Four friends sharing coffee in a majlis", ar: "أربعة أصدقاء يتشاركون القهوة في مجلس" })} className="aspect-[4/3] rounded-[14px]" />}
       />
 
       {/* Seed to cup, on green */}
       <section className="bg-green py-20 text-sandy md:py-32">
         <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-20 md:px-12">
           <Reveal>
-            <h2 className="font-editorial text-4xl font-semibold leading-tight md:text-6xl">{l({ en: "From a seed to your cup", ar: "من البذرة إلى الفنجان" })}</h2>
+            <h2 className="font-editorial text-4xl font-semibold leading-tight md:text-6xl">{sp.seedTitle[lang]}</h2>
             <p className="mt-6 max-w-md text-base leading-[1.8] text-sandy/80 md:text-lg">
-              {l({ en: "A seed, the picking, the drying, the roast and the grind. Then one line splits into three ways to brew, and they all end around the same table.", ar: "تبدأ بالبذرة، ثم القطف والتجفيف والتحميص والطحن. بعدها يتفرع الخط إلى ثلاث طرق للتحضير، وكلها تنتهي حول الطاولة نفسها." })}
+              {sp.seedBody[lang]}
             </p>
           </Reveal>
           <Reveal delay={0.1}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${P}/lid-story.webp`} alt={l({ en: "Line drawing from seed to cup, ending with three friends in a majlis", ar: "رسم خطي من البذرة إلى الفنجان، ينتهي بثلاثة أصدقاء في مجلس" })} loading="lazy" className="w-full rounded-[14px]" />
+            <img src={sp.seedImage || `${P}/lid-story.webp`} alt={l({ en: "Line drawing from seed to cup, ending with three friends in a majlis", ar: "رسم خطي من البذرة إلى الفنجان، ينتهي بثلاثة أصدقاء في مجلس" })} loading="lazy" className="w-full rounded-[14px]" />
           </Reveal>
         </div>
       </section>
 
       <Chapter
         flip
-        title={l({ en: "Every coffee culture, as it is", ar: "نحترم كل قهوة كما هي" })}
+        title={sp.chapter2Title[lang]}
         body={
           <>
-            <p>{l({ en: "We do not look down on Turkish coffee because it has Robusta, and we do not worship specialty because it is single origin.", ar: "لا نقلل من شأن القهوة التركي لأن فيها روبوستا، ولا نبالغ في مدح المختصة لأنها من منشأ واحد." })}</p>
-            <p>{l({ en: "So there are three families: Turkish, espresso and flavored. Each one is described honestly, with its roast and its ratio.", ar: "لهذا قسمنا قهوتنا إلى ثلاثة أنواع: تركي وإسبريسو ومنكهة، ووصفنا كل توليفة بدرجة تحميصها ونسبتها." })}</p>
-            <p><Link href="/shop" className="font-semibold text-green underline underline-offset-4 transition hover:text-aqeeq">{l({ en: "See the nine blends", ar: "تصفح التوليفات التسع" })}</Link></p>
+            <p>{sp.chapter2P1[lang]}</p>
+            <p>{sp.chapter2P2[lang]}</p>
+            <p><Link href="/shop" className="font-semibold text-green underline underline-offset-4 transition hover:text-aqeeq">{sp.chapter2Cta[lang]}</Link></p>
           </>
         }
-        media={<Parallax src={`${P}/pour-turkish.webp`} alt={l({ en: "Turkish coffee poured from a copper cezve", ar: "سكب القهوة التركي من الركوة النحاسية" })} className="aspect-[4/3] rounded-[14px]" />}
+        media={<Parallax src={sp.chapter2Image || `${P}/pour-turkish.webp`} alt={l({ en: "Turkish coffee poured from a copper cezve", ar: "سكب القهوة التركي من الركوة النحاسية" })} className="aspect-[4/3] rounded-[14px]" />}
       />
 
       {/* Values: set as type, not cards */}
       <section className="border-y border-n200 py-20 md:py-32">
         <div className="mx-auto max-w-[1100px] px-5 md:px-12">
-          <Reveal><h2 className="font-editorial text-4xl font-semibold text-green md:text-6xl">{l({ en: "What we hold to", ar: "قيمنا" })}</h2></Reveal>
+          <Reveal><h2 className="font-editorial text-4xl font-semibold text-green md:text-6xl">{sp.valuesTitle[lang]}</h2></Reveal>
           <dl className="mt-12 divide-y divide-n200 border-t border-n200">
             {values.map((v, i) => (
-              <Reveal key={v.t} delay={i * 0.05}>
+              <Reveal key={`${v.t}-${i}`} delay={i * 0.05}>
                 <div className="grid gap-2 py-7 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12 md:py-9">
                   <dt className="font-editorial text-2xl font-semibold text-green md:text-4xl">{v.t}</dt>
                   <dd className="self-center text-base leading-relaxed text-n500 md:text-lg">{v.d}</dd>
@@ -144,12 +135,12 @@ export default function OurStoryPage() {
       <section className="mx-auto max-w-[1320px] px-5 py-20 md:px-12 md:py-32">
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-20">
           <Reveal>
-            <h2 className="font-editorial text-4xl font-semibold leading-tight text-green md:text-6xl">{l({ en: "A taste you can rely on", ar: "طعم يعتمد عليه" })}</h2>
+            <h2 className="font-editorial text-4xl font-semibold leading-tight text-green md:text-6xl">{sp.promiseTitle[lang]}</h2>
             <p className="mt-6 max-w-xl text-base leading-[1.8] text-n500 md:text-lg">
-              {l({ en: "A taste made for the Egyptian palate, a clear choice, and the same experience in the product and in the service. If something is not right, we review it with you quickly, fix the cause and suggest a better option.", ar: "طعم مناسب للذوق المصري، واختيار واضح، وتجربة واحدة في المنتج والخدمة. وإذا حدث ما لا يرضيك، نراجعه معك بسرعة، ونصحح السبب، ونقترح البديل." })}
+              {sp.promiseBody[lang]}
             </p>
           </Reveal>
-          <Reveal delay={0.1}><Parallax src={`${P}/table-kanaka-v60.webp`} alt={l({ en: "A copper cezve, a V60 and a cup on a marble table", ar: "ركوة نحاسية وV60 وفنجان على طاولة رخامية" })} className="aspect-[5/4] rounded-[14px]" speed={40} /></Reveal>
+          <Reveal delay={0.1}><Parallax src={sp.promiseImage || `${P}/table-kanaka-v60.webp`} alt={l({ en: "A copper cezve, a V60 and a cup on a marble table", ar: "ركوة نحاسية وV60 وفنجان على طاولة رخامية" })} className="aspect-[5/4] rounded-[14px]" speed={40} /></Reveal>
         </div>
       </section>
 
@@ -157,8 +148,8 @@ export default function OurStoryPage() {
       {/* Close */}
       <section className="bg-green py-24 text-center text-sandy md:py-36">
         <Reveal>
-          <h2 className="mx-auto max-w-3xl px-5 font-editorial text-4xl font-semibold leading-tight md:text-7xl">{l({ en: "There is always room for a cup", ar: "هناك دائماً مساحة لفنجان" })}</h2>
-          <Magnetic className="mt-10 inline-block"><Link href="/shop" className="inline-flex rounded-full bg-sandy px-8 py-4 text-sm font-semibold text-green transition hover:bg-white active:scale-[0.97]">{l({ en: "Choose your blend", ar: "اختر توليفتك" })}</Link></Magnetic>
+          <h2 className="mx-auto max-w-3xl px-5 font-editorial text-4xl font-semibold leading-tight md:text-7xl">{sp.closeTitle[lang]}</h2>
+          <Magnetic className="mt-10 inline-block"><Link href="/shop" className="inline-flex rounded-full bg-sandy px-8 py-4 text-sm font-semibold text-green transition hover:bg-white active:scale-[0.97]">{sp.closeCta[lang]}</Link></Magnetic>
         </Reveal>
       </section>
 

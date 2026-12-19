@@ -5,6 +5,7 @@ import { Check, Loader2 } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/motion";
 import { useLangStore } from "@/lib/lang";
+import { useCatalogStore } from "@/store/useCatalogStore";
 import { waLink } from "@/lib/site";
 import { sendMessage } from "@/lib/client/shop";
 
@@ -22,6 +23,7 @@ const field =
 export function Business() {
   const lang = useLangStore((s) => s.lang);
   const ar = lang === "ar";
+  const copy = useCatalogStore((s) => s.siteContent.business);
   const [f, setF] = useState({ company: "", person: "", phone: "", volume: "mid", note: "" });
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -64,13 +66,11 @@ export function Business() {
     <section id="business" className="on-green bg-green py-20 text-sand md:py-28" aria-labelledby="business-h">
       <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
         <div>
-          <p className="font-latin text-sm tracking-[0.3em] text-gold">{ar ? "للأعمال" : "FOR BUSINESS"}</p>
-          <SplitText as="h2" text={ar ? "ديوان للأعمال" : "DIWAN for business"} className="block font-serif text-5xl font-bold leading-[0.95] md:text-7xl" />
+          <p className="font-latin text-sm tracking-[0.3em] text-gold">{copy.eyebrow[lang]}</p>
+          <SplitText as="h2" text={copy.title[lang]} className="block font-serif text-5xl font-bold leading-[0.95] md:text-7xl" />
           <Reveal delay={0.1}>
             <p className="measure mt-6 text-lg leading-relaxed text-sand/85">
-              {ar
-                ? "تقدّم قهوة ديوان في مقهاك أو مكتبك أو فندقك أو فعاليتك. اكتب لنا ما تقدّمه وكم تحتاج، وسنرد عليك بعرض مناسب."
-                : "Serve DIWAN in your café, office, hotel or event. Tell us what you serve and how much you need, and we reply with an offer that fits."}
+              {copy.body[lang]}
             </p>
             <ul className="mt-7 flex flex-wrap gap-2">
               {uses.map((u) => (
@@ -83,7 +83,7 @@ export function Business() {
               rel="noreferrer"
               className="mt-8 inline-flex rounded-full border border-sand/50 px-6 py-3 text-sm font-semibold transition hover:bg-sand hover:text-green active:scale-[0.97]"
             >
-              {ar ? "أو راسلنا على واتساب" : "Or message us on WhatsApp"}
+              {copy.whatsappLabel[lang]}
             </a>
           </Reveal>
         </div>

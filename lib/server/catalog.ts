@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { normalizeCustomBlendConfig, type CustomBlendConfig } from "@/lib/customBlend";
+import { normalizeSiteContent, type SiteContent } from "@/lib/siteContent";
 import { query } from "@/lib/server/db";
 import type {
   Adjustment, AdminData, CatalogItem, Discount, Message, Order, PublicCatalog, ShippingRate, StoreCategory, StoreSettings,
@@ -112,6 +113,11 @@ export async function readCustomBlendConfig(): Promise<CustomBlendConfig> {
   return normalizeCustomBlendConfig(rows[0]?.value);
 }
 
+export async function readSiteContent(): Promise<SiteContent> {
+  const rows = await query("SELECT value FROM settings WHERE key = 'site_content'");
+  return normalizeSiteContent(rows[0]?.value);
+}
+
 export const readDiscounts = async () => (await query("SELECT * FROM discounts ORDER BY code")).map(toDiscount);
 
 /** What visitors see. Cached, and refreshed whenever the back office changes anything. */
@@ -119,31 +125,33 @@ export async function getPublicCatalog(): Promise<PublicCatalog> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
-  const [items, categories, shippingRates, settings, customBlend] = await Promise.all([
+  const [items, categories, shippingRates, settings, customBlend, siteContent] = await Promise.all([
     readItems(true),
     readCategories(true),
     readRates(true),
     readSettings(),
     readCustomBlendConfig(),
+    readSiteContent(),
   ]);
-  return { items, categories, shippingRates, settings, customBlend };
+  return { items, categories, shippingRates, settings, customBlend, siteContent };
 }
 
 /** Everything the back office needs. Never cached. */
 export async function getAdminData(): Promise<AdminData> {
-  const [items, categories, shippingRates, settings, customBlend, orders, messages, adjustments, discounts] = await Promise.all([
+  const [items, categories, shippingRates, settings, customBlend, siteContent, orders, messages, adjustments, discounts] = await Promise.all([
     readItems(false),
     readCategories(false),
     readRates(false),
     readSettings(),
     readCustomBlendConfig(),
+    readSiteContent(),
     query("SELECT * FROM orders ORDER BY created_at DESC LIMIT 2000"),
     query("SELECT * FROM messages ORDER BY created_at DESC LIMIT 500"),
     query("SELECT * FROM adjustments ORDER BY at DESC LIMIT 1000"),
     readDiscounts(),
   ]);
   return {
-    items, categories, shippingRates, settings, customBlend, discounts,
+    items, categories, shippingRates, settings, customBlend, siteContent, discounts,
     orders: orders.map(toOrder),
     messages: messages.map(toMessage),
     adjustments: adjustments.map(toAdjustment),

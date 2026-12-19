@@ -6,17 +6,13 @@ import Link from "next/link";
 import { PageHead, btnDark, btnLight, card, input } from "@/components/admin/AdminShell";
 import {
   BLEND_ROAST_LABELS,
-  COFFEE_TYPE_LABELS,
   DEFAULT_CUSTOM_BLEND_CONFIG,
   FAMILY_LABELS,
-  allowedRoasts,
   fmtDec,
   formatWeight,
   type BlendBean,
-  type BlendPreset,
   type BlendRoast,
   type BlendSpice,
-  type CustomBlendBeanPick,
   type CustomBlendConfig,
 } from "@/lib/customBlend";
 import { askConfirm } from "@/lib/confirm";
@@ -496,219 +492,6 @@ function SpiceEditor({
   );
 }
 
-/* ─────────────────────────── Preset Slide-over Editor ─────────────────────────── */
-function PresetEditor({
-  initial,
-  beans,
-  spices,
-  onSave,
-  onClose,
-}: {
-  initial: BlendPreset;
-  beans: BlendBean[];
-  spices: BlendSpice[];
-  onSave: (pr: BlendPreset) => void;
-  onClose: () => void;
-}) {
-  const trap = useTrap(onClose);
-  const l = useLocalized();
-  const lang = useLangStore((s) => s.lang);
-  const [pr, setPr] = useState<BlendPreset>(initial);
-  const [err, setErr] = useState("");
-
-  const totalPct = pr.beans.reduce((s, x) => s + x.pct, 0);
-
-  const toggleBean = (b: BlendBean) => {
-    const has = pr.beans.some((x) => x.id === b.id);
-    if (has) {
-      setPr({ ...pr, beans: pr.beans.filter((x) => x.id !== b.id) });
-    } else {
-      const r = allowedRoasts(b)[0] ?? "medium";
-      const rem = Math.max(10, 100 - totalPct);
-      setPr({ ...pr, beans: [...pr.beans, { id: b.id, pct: pr.beans.length === 0 ? 100 : rem, r }] });
-    }
-  };
-
-  const updatePick = (id: string, patch: Partial<CustomBlendBeanPick>) => {
-    setPr({ ...pr, beans: pr.beans.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
-  };
-
-  const save = () => {
-    if (!pr.label.en.trim() || !pr.label.ar.trim()) {
-      return setErr(l({ en: "Enter preset title in English and Arabic.", ar: "أدخل اسم المقترح بالعربية والإنجليزية." }));
-    }
-    if (pr.beans.length === 0 || totalPct !== 100) {
-      return setErr(l({ en: "Preset bean ratios must add up to 100%.", ar: "يجب أن يكون مجموع نسب البن 100%." }));
-    }
-    const id =
-      pr.id ||
-      pr.label.en
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") ||
-      `preset-${Date.now().toString(36)}`;
-    onSave({ ...pr, id });
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={onClose}>
-      <div
-        ref={trap}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="pr-ed-title"
-        data-lenis-prevent
-        onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-xl flex-col bg-[#f7f7f7]"
-      >
-        <div className="flex items-center justify-between border-b border-[#e1e1e1] bg-white px-5 py-4">
-          <h2 id="pr-ed-title" className="text-lg font-semibold">
-            {initial.id ? initial.label.en : l({ en: "Add suggested blend", ar: "إضافة توليفة مقترحة" })}
-          </h2>
-          <button onClick={onClose} className="rounded-md p-2 hover:bg-black/5" aria-label={l({ en: "Close", ar: "إغلاق" })}>
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          <div className={`${card} grid gap-4 p-4 sm:grid-cols-2`}>
-            <label className="text-sm font-medium">
-              {l({ en: "Title (English)", ar: "الاسم (إنجليزي)" })}
-              <input className={`${input} mt-1`} dir="ltr" value={pr.label.en} onChange={(e) => setPr({ ...pr, label: { ...pr.label, en: e.target.value } })} />
-            </label>
-            <label className="text-sm font-medium">
-              {l({ en: "Title (Arabic)", ar: "الاسم (عربي)" })}
-              <input className={`${input} mt-1`} dir="rtl" value={pr.label.ar} onChange={(e) => setPr({ ...pr, label: { ...pr.label, ar: e.target.value } })} />
-            </label>
-            <label className="text-sm font-medium">
-              {l({ en: "Subtitle (English)", ar: "الوصف المختصر (إنجليزي)" })}
-              <input className={`${input} mt-1`} dir="ltr" value={pr.sub.en} onChange={(e) => setPr({ ...pr, sub: { ...pr.sub, en: e.target.value } })} />
-            </label>
-            <label className="text-sm font-medium">
-              {l({ en: "Subtitle (Arabic)", ar: "الوصف المختصر (عربي)" })}
-              <input className={`${input} mt-1`} dir="rtl" value={pr.sub.ar} onChange={(e) => setPr({ ...pr, sub: { ...pr.sub, ar: e.target.value } })} />
-            </label>
-            <label className="text-sm font-medium">
-              {l({ en: "Coffee type", ar: "نوع القهوة" })}
-              <select
-                className={`${input} mt-1`}
-                value={pr.type}
-                onChange={(e) => setPr({ ...pr, type: e.target.value === "espresso" ? "espresso" : "turkish" })}
-              >
-                <option value="turkish">{COFFEE_TYPE_LABELS.turkish[lang]}</option>
-                <option value="espresso">{COFFEE_TYPE_LABELS.espresso[lang]}</option>
-              </select>
-            </label>
-          </div>
-
-          <div className={`${card} p-4`}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">{l({ en: "Beans & ratios", ar: "المحاصيل والنسب" })}</h3>
-              <span className={`text-xs font-semibold ${totalPct === 100 ? "text-[#0c5132]" : "text-[#A8322F]"}`}>
-                <bdi>{totalPct}% / 100%</bdi>
-              </span>
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {beans.map((b) => {
-                const on = pr.beans.some((x) => x.id === b.id);
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => toggleBean(b)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${on ? "border-[#1a1a1a] bg-[#1a1a1a] text-white" : "border-[#d1d1d1] bg-white text-[#303030]"}`}
-                  >
-                    {b.name[lang]}
-                  </button>
-                );
-              })}
-            </div>
-
-            {pr.beans.length > 0 && (
-              <ul className="mt-3 space-y-2">
-                {pr.beans.map((pk) => {
-                  const bean = beans.find((x) => x.id === pk.id);
-                  if (!bean) return null;
-                  const roasts = allowedRoasts(bean);
-                  return (
-                    <li key={pk.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e5e5e5] bg-[#fafafa] p-2.5 text-sm">
-                      <span className="font-medium">{bean.name[lang]}</span>
-                      <div className="flex items-center gap-2">
-                        <select
-                          className={`${input} !w-auto py-1 text-xs`}
-                          value={pk.r}
-                          onChange={(e) => updatePick(pk.id, { r: e.target.value as BlendRoast })}
-                        >
-                          {roasts.map((r) => (
-                            <option key={r} value={r}>
-                              {BLEND_ROAST_LABELS[r][lang]}
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          type="number"
-                          min={1}
-                          max={100}
-                          dir="ltr"
-                          value={pk.pct}
-                          onChange={(e) => updatePick(pk.id, { pct: Math.max(1, Math.min(100, Number(e.target.value) || 0)) })}
-                          className={`${input} !w-20 py-1 text-center font-semibold`}
-                        />
-                        <span className="text-xs text-[#616161]">%</span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-
-          {pr.type === "turkish" && (
-            <div className={`${card} p-4`}>
-              <h3 className="text-sm font-semibold">{l({ en: "Spices (optional)", ar: "التحويجة (اختياري)" })}</h3>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {spices.map((sp) => {
-                  const on = pr.spices.includes(sp.id);
-                  return (
-                    <button
-                      key={sp.id}
-                      type="button"
-                      onClick={() =>
-                        setPr({
-                          ...pr,
-                          spices: on ? pr.spices.filter((x) => x !== sp.id) : [...pr.spices, sp.id],
-                        })
-                      }
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${on ? "border-[#1a1a1a] bg-[#1a1a1a] text-white" : "border-[#d1d1d1] bg-white text-[#303030]"}`}
-                    >
-                      {sp.name[lang]}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 border-t border-[#e1e1e1] bg-white px-5 py-4">
-          <button className={btnDark} onClick={save}>
-            {l({ en: "Save preset", ar: "حفظ المقترح" })}
-          </button>
-          <button className={btnLight} onClick={onClose}>
-            {l({ en: "Cancel", ar: "إلغاء" })}
-          </button>
-          {err && (
-            <p role="alert" className="text-sm text-[#A8322F]">
-              {err}
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ─────────────────────────── Main Admin Page ─────────────────────────── */
 export default function AdminCustomBlendPage() {
   const l = useLocalized();
@@ -720,7 +503,6 @@ export default function AdminCustomBlendPage() {
   const [tab, setTab] = useState<"beans" | "spices" | "settings">("beans");
   const [editBean, setEditBean] = useState<BlendBean | null>(null);
   const [editSpice, setEditSpice] = useState<BlendSpice | null>(null);
-  const [editPreset, setEditPreset] = useState<BlendPreset | null>(null);
 
   const [weightsDraft, setWeightsDraft] = useState({
     min: String(cfg.minWeight),
@@ -780,13 +562,6 @@ export default function AdminCustomBlendPage() {
         run: () => void saveCfg({ ...cfg, spices: prev }),
       });
     });
-  };
-
-  const upsertPreset = (pr: BlendPreset) => {
-    const exists = cfg.presets.some((x) => x.id === pr.id);
-    const presets = exists ? cfg.presets.map((x) => (x.id === pr.id ? pr : x)) : [...cfg.presets, pr];
-    void persist({ ...cfg, presets }, { en: "Preset saved", ar: "تم حفظ التوليفة المقترحة" });
-    setEditPreset(null);
   };
 
   const saveWeightsAndFlags = () => {
@@ -859,8 +634,8 @@ export default function AdminCustomBlendPage() {
 
       <p className="mb-5 max-w-3xl text-sm text-[#616161]">
         {l({
-          en: "Control every coffee bean, allowed roast levels, per-gram roast prices, Turkish spices, weight presets and suggested recipes shown in the Custom Blend Studio.",
-          ar: "تحكم كامل في محاصيل البن، درجات التحميص المتاحة، أسعار الجرام لكل تحميص، إضافات التحويجة، الأوزان المتاحة، والتوليفات المقترحة.",
+          en: "Control every coffee bean, allowed roast levels, per-gram roast prices, Turkish spices, and weight presets shown in the Custom Blend Studio.",
+          ar: "تحكم كامل في محاصيل البن، درجات التحميص المتاحة، أسعار الجرام لكل تحميص، إضافات التحويجة، والأوزان المتاحة.",
         })}
       </p>
 
@@ -870,7 +645,7 @@ export default function AdminCustomBlendPage() {
           [
             { id: "beans", en: `Coffee Beans (${cfg.beans.length})`, ar: `محاصيل البن (${cfg.beans.length})` },
             { id: "spices", en: `Spices & Add-ons (${cfg.spices.length})`, ar: `التحويجات (${cfg.spices.length})` },
-            { id: "settings", en: "Weights, Types & Presets", ar: "الأوزان والإعدادات والمقترحات" },
+            { id: "settings", en: "Weights & Types", ar: "الأوزان والإعدادات" },
           ] as const
         ).map((t) => (
           <button
@@ -1173,86 +948,6 @@ export default function AdminCustomBlendPage() {
             </div>
           </section>
 
-          {/* Suggested Roaster Presets */}
-          <section className={`${card} p-5`}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-[#1a1a1a]">
-                  {l({ en: "Suggested roaster presets", ar: "النسب والتوليفات المقترحة للعملاء" })}
-                </h2>
-                <p className="text-xs text-[#616161]">
-                  {l({
-                    en: "One-click starting recipes shown at the top of the Custom Blend page.",
-                    ar: "توليفات جاهزة بنقرة واحدة تظهر أعلى صفحة صمّم توليفتك لمساعدة العميل.",
-                  })}
-                </p>
-              </div>
-              <button
-                className={btnLight}
-                onClick={() =>
-                  setEditPreset({
-                    id: "",
-                    label: { en: "", ar: "" },
-                    sub: { en: "", ar: "" },
-                    type: "turkish",
-                    beans: [],
-                    spices: [],
-                    active: true,
-                  })
-                }
-              >
-                <Plus className="me-1 inline h-4 w-4" />
-                {l({ en: "Add preset", ar: "إضافة مقترح" })}
-              </button>
-            </div>
-
-            {cfg.presets.length === 0 ? (
-              <p className="py-6 text-sm text-[#616161]">{l({ en: "No presets configured.", ar: "لا توجد توليفات مقترحة." })}</p>
-            ) : (
-              <ul className="mt-4 divide-y divide-[#f0f0f0]">
-                {cfg.presets.map((pr) => (
-                  <li key={pr.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                    <div>
-                      <p className="font-semibold text-[#1a1a1a]">{pr.label[lang]}</p>
-                      <p className="text-xs text-[#616161]">
-                        {COFFEE_TYPE_LABELS[pr.type][lang]} · {pr.sub[lang]}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() =>
-                          void persist(
-                            { ...cfg, presets: cfg.presets.map((x) => (x.id === pr.id ? { ...x, active: x.active === false } : x)) },
-                            { en: "Preset updated", ar: "تم تحديث المقترح" },
-                          )
-                        }
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          pr.active !== false ? "bg-[#cdfee1] text-[#0c5132]" : "bg-[#e3e3e3] text-[#4a4a4a]"
-                        }`}
-                      >
-                        {pr.active !== false ? l({ en: "Active", ar: "مفعّل" }) : l({ en: "Off", ar: "متوقف" })}
-                      </button>
-                      <button onClick={() => setEditPreset(pr)} className="rounded-md p-2 text-[#4a4a4a] hover:bg-black/5">
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() =>
-                          void persist(
-                            { ...cfg, presets: cfg.presets.filter((x) => x.id !== pr.id) },
-                            { en: "Preset removed", ar: "تم حذف المقترح" },
-                          )
-                        }
-                        className="rounded-md p-2 text-[#A8322F] hover:bg-[#A8322F]/10"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
           {/* Danger / Reset Zone */}
           <section className={`${card} flex flex-wrap items-center justify-between gap-3 p-5`}>
             <div>
@@ -1276,15 +971,6 @@ export default function AdminCustomBlendPage() {
 
       {editBean && <BeanEditor initial={editBean} onSave={upsertBean} onClose={() => setEditBean(null)} />}
       {editSpice && <SpiceEditor initial={editSpice} onSave={upsertSpice} onClose={() => setEditSpice(null)} />}
-      {editPreset && (
-        <PresetEditor
-          initial={editPreset}
-          beans={cfg.beans.filter((b) => b.active !== false)}
-          spices={cfg.spices.filter((s) => s.active !== false)}
-          onSave={upsertPreset}
-          onClose={() => setEditPreset(null)}
-        />
-      )}
     </>
   );
 }
