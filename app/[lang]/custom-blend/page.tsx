@@ -39,7 +39,6 @@ interface BlendDraft {
   blendName: string;
   qty: number;
 }
-import { money } from "@/lib/format";
 import { useLangStore, useLocalized } from "@/lib/i18n";
 import { useCatalogStore } from "@/store/useCatalogStore";
 import { useShopStore } from "@/store/useShopStore";
@@ -864,7 +863,7 @@ export default function CustomBlendPage() {
                 </div>
               ) : (
                 <ul className="mt-5 space-y-4">
-                  {ev.beans.map(({ bean, pct, grams, roast, subtotal }) => {
+                  {ev.beans.map(({ bean, pct, grams, roast }) => {
                     const roasts = allowedRoasts(bean);
                     return (
                       <li key={bean.id} className="rounded-xl border border-n200 bg-sand/40 p-4">
@@ -878,10 +877,7 @@ export default function CustomBlendPage() {
                               </span>
                             </div>
                             <p className="mt-0.5 text-xs text-n500">
-                              <bdi>{formatWeight(grams, lang)}</bdi> ·{" "}
-                              <strong className="text-green">
-                                <bdi>{fmtDec(subtotal)}</bdi> {ar ? "ج.م" : "EGP"}
-                              </strong>
+                              <bdi>{formatWeight(grams, lang)}</bdi>
                             </p>
                           </div>
 
@@ -1005,7 +1001,6 @@ export default function CustomBlendPage() {
                       {liveSpices.map((sp) => {
                         const checked = spices.includes(sp.id);
                         const doseGrams = (sp.gramsPerKg * weight) / 1000;
-                        const addPrice = doseGrams * sp.pricePerGram;
                         return (
                           <button
                             key={sp.id}
@@ -1033,12 +1028,9 @@ export default function CustomBlendPage() {
                               {sp.hint[lang] && <p className={`mt-1.5 text-xs ${checked ? "text-sandy/85" : "text-n500"}`}>{sp.hint[lang]}</p>}
                             </div>
 
-                            <div className={`mt-3 flex items-center justify-between border-t pt-2 text-xs ${checked ? "border-sandy/20 text-sandy" : "border-n200 text-green"}`}>
+                            <div className={`mt-3 border-t pt-2 text-xs ${checked ? "border-sandy/20 text-sandy" : "border-n200 text-green"}`}>
                               <span className={checked ? "text-sandy/80" : "text-n500"}>
                                 <bdi>{fmtDec(doseGrams)}</bdi> {ar ? "جم" : "g"}
-                              </span>
-                              <span className="font-bold">
-                                +<bdi>{fmtDec(addPrice)}</bdi> {ar ? "ج.م" : "EGP"}
                               </span>
                             </div>
                           </button>
@@ -1130,7 +1122,7 @@ export default function CustomBlendPage() {
                 <div className="rounded-xl bg-sandy/10 p-4 text-sm">
                   <div className="flex items-center justify-between border-b border-sandy/15 pb-2.5 text-xs text-sandy/75">
                     <span>{l({ en: "Ingredients & Roasts", ar: "المكونات والتحميص" })}</span>
-                    <span>{l({ en: "Weight · Price", ar: "الوزن · السعر" })}</span>
+                    <span>{l({ en: "Weight", ar: "الوزن" })}</span>
                   </div>
 
                   {ev.beans.length === 0 ? (
@@ -1150,10 +1142,6 @@ export default function CustomBlendPage() {
                           <div className="shrink-0 text-end">
                             <span className="text-sandy/75">
                               <bdi>{formatWeight(b.grams, lang)}</bdi>
-                            </span>
-                            <span className="mx-1.5 text-sandy/40">·</span>
-                            <span className="font-semibold text-sandy">
-                              <bdi>{fmtDec(b.subtotal)}</bdi> {ar ? "ج.م" : "EGP"}
                             </span>
                           </div>
                         </li>
@@ -1175,15 +1163,10 @@ export default function CustomBlendPage() {
                       ) : (
                         <ul className="space-y-1.5">
                           {ev.spices.map((s) => (
-                            <li key={s.spice.id} className="flex justify-between text-sandy/90">
-                              <span>
-                                + {s.spice.name[lang]}{" "}
-                                <span className="text-sandy/65">
-                                  (<bdi>{fmtDec(s.grams)}</bdi> {ar ? "جم" : "g"})
-                                </span>
-                              </span>
-                              <span className="font-semibold">
-                                <bdi>{fmtDec(s.subtotal)}</bdi> {ar ? "ج.م" : "EGP"}
+                            <li key={s.spice.id} className="text-sandy/90">
+                              + {s.spice.name[lang]}{" "}
+                              <span className="text-sandy/65">
+                                (<bdi>{fmtDec(s.grams)}</bdi> {ar ? "جم" : "g"})
                               </span>
                             </li>
                           ))}
@@ -1193,29 +1176,7 @@ export default function CustomBlendPage() {
                   )}
                 </div>
 
-                <div className="flex items-end justify-between gap-4 pt-1">
-                  <div>
-                    <span className="block text-xs text-sandy/70">
-                      {l({ en: "Final pack price", ar: "السعر النهائي للتوليفة" })}
-                    </span>
-                    <span className="font-editorial text-4xl font-bold text-sandy">
-                      <bdi>{money(ev.unitPrice * qty, lang)}</bdi>
-                    </span>
-                    {qty > 1 && (
-                      <span className="ms-2 text-xs text-sandy/70">
-                        (<bdi>{money(ev.unitPrice, lang)}</bdi> {l({ en: "each", ar: "للعبوة" })})
-                      </span>
-                    )}
-                    {Math.abs(ev.rawTotal - ev.unitPrice) > 0.001 && (
-                      <span className="mt-0.5 block text-[11px] text-sandy/65">
-                        {l({
-                          en: `Exact sum: EGP ${fmtDec(ev.rawTotal)} per pack`,
-                          ar: `تفصيل الحسبة: ${fmtDec(ev.rawTotal)} ج.م للعبوة`,
-                        })}
-                      </span>
-                    )}
-                  </div>
-
+                <div className="flex items-end justify-end gap-4 pt-1">
                   <div className="inline-flex items-center rounded-full border border-sandy/30 bg-sandy/10">
                     <button
                       type="button"
