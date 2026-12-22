@@ -956,8 +956,8 @@ export default function AdminCustomBlendPage() {
               </h2>
               <p className="text-xs text-[#616161]">
                 {l({
-                  en: "Restore the original 9 beans, roast prices, 5 spices and default weights.",
-                  ar: "إعادة المحاصيل التسعة وأسعار التحميص والتحويجات الخمسة إلى القيم الأصلية.",
+                  en: "Restore the original 9 beans, roast prices, 6 spices and default weights.",
+                  ar: "إعادة المحاصيل التسعة وأسعار التحميص والتحويجات الستة إلى القيم الأصلية.",
                 })}
               </p>
             </div>
