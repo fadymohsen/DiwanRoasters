@@ -2,7 +2,7 @@
  * One-time migration: replace all shipping_rates rows with the updated zones.
  * Run: node --env-file=.env scripts/migrate-shipping.mjs
  */
-import pg from "pg";
+import { neon } from "@neondatabase/serverless";
 
 // Inline the new shipping rates to avoid TS compilation.
 // Keep this in sync with data/shipping.ts → DEFAULT_SHIPPING_RATES.
@@ -217,49 +217,20 @@ const NEW_RATES = [
   },
 ];
 
-const { Pool } = pg;
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const sql = neon("postgresql://neondb_owner:npg_zgU9N0iOsZmy@ep-dawn-sun-bcpyy7ju-pooler.c-16.us-east-1.aws.neon.tech/neondb?sslmode=require");
 
-async function migrate() {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
+try {
+  await sql`DELETE FROM shipping_rates`;
+  console.log("Deleted old shipping zones.");
 
-    // Delete all existing zones
-    const deleted = await client.query("DELETE FROM shipping_rates RETURNING id");
-    console.log(`Deleted ${deleted.rowCount} old shipping zone(s).`);
-
-    // Insert new zones
-    for (const r of NEW_RATES) {
-      await client.query(
-        `INSERT INTO shipping_rates
-          (id, name_en, name_ar, cities, price, free_over, eta_en, eta_ar, active)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-        [
-          r.id,
-          r.name_en,
-          r.name_ar,
-          r.cities,
-          r.price,
-          r.free_over,
-          r.eta_en,
-          r.eta_ar,
-          r.active,
-        ]
-      );
-      console.log(`  ✓ ${r.id} — ${r.price} EGP`);
-    }
-
-    await client.query("COMMIT");
-    console.log(`\nDone. ${NEW_RATES.length} zones inserted.`);
-  } catch (err) {
-    await client.query("ROLLBACK");
-    console.error("Migration failed — rolled back:", err.message);
-    process.exit(1);
-  } finally {
-    client.release();
-    await pool.end();
+  for (const r of NEW_RATES) {
+    await sql`INSERT INTO shipping_rates (id, name_en, name_ar, cities, price, free_over, eta_en, eta_ar, active)
+      VALUES (${r.id}, ${r.name_en}, ${r.name_ar}, ${JSON.stringify(r.cities)}, ${r.price}, ${r.free_over}, ${r.eta_en}, ${r.eta_ar}, ${r.active})`;
+    console.log(`  + ${r.id} — ${r.price} EGP`);
   }
-}
 
-migrate();
+  console.log(`\nDone. ${NEW_RATES.length} zones inserted.`);
+} catch (err) {
+  console.error("Migration failed:", err.message);
+  process.exit(1);
+}
