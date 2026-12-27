@@ -19,7 +19,7 @@ export default function BlogTeaser() {
   const ar = lang === "ar";
 
   return (
-    <section className="bg-sand py-16 md:py-28" aria-labelledby="blog-teaser-h">
+    <section className="bg-sand py-16 md:py-28">
       <div className="wrap">
         {/* Header row */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
@@ -27,7 +27,6 @@ export default function BlogTeaser() {
             <Reveal>
               <SplitText
                 as="h2"
-                id="blog-teaser-h"
                 text={ar ? "من المدوّنة" : "From the Blog"}
                 className="block font-serif text-4xl font-bold leading-tight text-green md:text-5xl"
               />
