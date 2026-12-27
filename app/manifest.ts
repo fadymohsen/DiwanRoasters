@@ -26,10 +26,14 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
-        // Largest available; browsers downscale as needed.
-        // Add 192×192 and 512×512 PNGs for full Chrome PWA badge eligibility.
-        src: "/assets/diwan/Diwan_Logo_Colour_1024w.png",
-        sizes: "1024x1024",
+        src: "/assets/diwan/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/assets/diwan/icon-512.png",
+        sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
