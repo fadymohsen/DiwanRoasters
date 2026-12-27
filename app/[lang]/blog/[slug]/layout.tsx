@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { BLOG_POSTS } from "@/data/blogs";
-import { hasLocale, type Locale } from "@/lib/site";
+import { hasLocale, type Locale, LOCALES } from "@/lib/site";
 import { siteBase } from "@/lib/meta";
-import { LOCALES } from "@/lib/site";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) =>
@@ -37,11 +36,25 @@ export async function generateMetadata({
       title: post.title[locale],
       description: post.subtitle[locale],
       url: `/${locale}/blog/${slug}`,
-      images: [{ url: post.cover, alt: post.coverAlt[locale] }],
+      images: [
+        {
+          url: "/assets/diwan/Diwan_OpenGraph_Green_1200x630.png",
+          width: 1200,
+          height: 630,
+          alt: post.title[locale],
+        },
+      ],
       type: "article",
       publishedTime: post.date,
       locale: locale === "ar" ? "ar_EG" : "en_US",
       siteName: "DIWAN ديوان",
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: "@diwan_eg",
+      title: post.title[locale],
+      description: post.subtitle[locale],
+      images: ["/assets/diwan/Diwan_OpenGraph_Green_1200x630.png"],
     },
     metadataBase: siteBase,
   };
