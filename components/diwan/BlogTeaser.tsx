@@ -70,7 +70,7 @@ export default function BlogTeaser() {
                   <p className="mb-2 text-xs text-n400">
                     {formatDate(post.date, lang)}
                     <span aria-hidden="true" className="mx-2">·</span>
-                    {ar ? `${post.readTime} دقائق` : `${post.readTime} min`}
+                    {ar ? post.readTime === 1 ? "دقيقة قراءة" : `${post.readTime} دقائق` : `${post.readTime} min`}
                   </p>
                   <h3 className="font-editorial text-xl font-semibold leading-snug text-green transition group-hover:text-aqeeq md:text-2xl">
                     {post.title[lang]}
