@@ -1,0 +1,35 @@
+.journal-jump {
+  display: block;
+  margin-top: .9rem;
+  padding-block-start: .9rem;
+  border-top: 1px solid rgb(14 58 51 / 15%);
+}
+.journal-jump:hover, .journal-jump[aria-current] {
+  color: var(--diwan-aqeeq);
+  padding-inline-start: .6rem;
+}
+.journal-jump[aria-current] { font-weight: 700; }
+@keyframes rise {
+  from { opacity: .35; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes settle { from { scale: 1.08; } to { scale: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .journal-hero img { animation: settle 1.25s ease-out; }
+  .journal-hero > :last-child > * { animation: rise .65s ease-out backwards; }
+  .journal-hero > :last-child > :nth-child(2) { animation-delay: 80ms; }
+  .journal-hero > :last-child > :nth-child(3) { animation-delay: 160ms; }
+  .journal-hero > :last-child > :nth-child(4) { animation-delay: 240ms; }
+  .journal-jump { transition: padding-inline-start .25s ease, color .2s; }
+  .journal-card h3 span { transition: transform .3s; }
+  .journal-card:is(:hover,:focus-visible) h3 span { transform: rotate(-30deg); }
+  .journal-card:dir(rtl):is(:hover,:focus-visible) h3 span { transform: rotate(30deg); }
+  @supports (animation-timeline: view()) {
+    .journal-card, .journal-body h2, .journal-body li {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 105px);
+    }
+    .journal-card:focus-within { animation: none; }
+  }
+}
