@@ -188,6 +188,28 @@ export interface Message {
   read: boolean;
 }
 
+export type BlogSection =
+  | { type: "p"; text: string }
+  | { type: "h2"; text: string }
+  | { type: "ul"; items: string[] };
+
+export type BlogStatus = "published" | "draft";
+
+export interface StoreBlog {
+  /** Serves as the URL slug, e.g. "how-to-choose-your-tahwiga". Primary key. */
+  id: string;
+  title: Bi;
+  subtitle: Bi;
+  category: Bi;
+  date: string;
+  readTime: number;
+  cover: string;
+  coverAlt: Bi;
+  body: { en: BlogSection[]; ar: BlogSection[] };
+  status: BlogStatus;
+  sort: number;
+}
+
 /** What the storefront receives: no costs, no drafts, no promo codes. */
 export interface PublicCatalog {
   items: CatalogItem[];
@@ -196,6 +218,7 @@ export interface PublicCatalog {
   settings: StoreSettings;
   customBlend?: CustomBlendConfig;
   siteContent?: SiteContent;
+  blogs?: StoreBlog[];
 }
 
 /** What the back office receives after signing in. */
@@ -204,6 +227,7 @@ export interface AdminData extends PublicCatalog {
   messages: Message[];
   adjustments: Adjustment[];
   discounts: Discount[];
+  blogs: StoreBlog[];
 }
 
 /** One line of an order request. The server prices it from the database. */

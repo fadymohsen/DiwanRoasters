@@ -5,10 +5,10 @@ import { useRef, useEffect, useState } from "react";
 
 import { motion, useScroll } from "motion/react";
 import { useLangStore } from "@/lib/i18n";
-import type { BlogPost } from "@/data/blogs";
+import type { StoreBlog } from "@/lib/types";
 import Journal from "../Journal";
 
-export default function Article({ post }: { post: BlogPost }) {
+export default function Article({ post }: { post: StoreBlog }) {
   const [active, setActive] = useState("");
   const lang = useLangStore(s => s.lang);
   const ar = lang === "ar";
@@ -27,7 +27,7 @@ export default function Article({ post }: { post: BlogPost }) {
       window.removeEventListener("scroll", trackSection);
       window.removeEventListener("resize", trackSection);
     };
-  }, [post.slug]);
+  }, [post.id]);
   const sections = post.body[lang];
 
   return (
@@ -53,7 +53,7 @@ export default function Article({ post }: { post: BlogPost }) {
             );
             return <p key={i} className={i === 0 ? "border-s-4 border-carnelian ps-4 font-editorial text-2xl leading-[1.8] md:text-3xl" : "mb-5"}>{section.text}</p>;
           })}
-          {post.slug !== "how-to-choose-your-tahwiga" && (
+          {post.id !== "how-to-choose-your-tahwiga" && (
             <a className="mt-6 inline-block text-base text-carnelian underline underline-offset-4" href="https://www.efsa.europa.eu/en/topics/topic/caffeine">{ar ? "للقراءة عن الكافيين من الهيئة الأوروبية لسلامة الغذاء" : "Further reading on caffeine from EFSA"}</a>
           )}
         </article>

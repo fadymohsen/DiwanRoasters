@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import { readBlogs } from "@/lib/server/catalog";
 import { BLOG_POSTS } from "@/data/blogs";
 import { hasLocale, type Locale, LOCALES } from "@/lib/site";
 import { siteBase } from "@/lib/meta";
 
+/** Pre-render the initial static posts at build time; admin-added posts are served dynamically. */
 export function generateStaticParams() {
-  return LOCALES.flatMap((lang) =>
-    BLOG_POSTS.map((post) => ({ lang, slug: post.slug }))
-  );
+  return LOCALES.flatMap((lang) => BLOG_POSTS.map((p) => ({ lang, slug: p.slug })));
 }
 
 export async function generateMetadata({
@@ -18,7 +18,14 @@ export async function generateMetadata({
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
   const locale = lang as Locale;
-  const post = BLOG_POSTS.find((p) => p.slug === slug);
+
+  let post: { title: { en: string; ar: string }; subtitle: { en: string; ar: string } } | undefined;
+  try {
+    const blogs = await readBlogs();
+    post = blogs.find((b) => b.id === slug);
+  } catch {
+    post = BLOG_POSTS.find((p) => p.slug === slug);
+  }
   if (!post) return {};
 
   return {
@@ -45,7 +52,6 @@ export async function generateMetadata({
         },
       ],
       type: "article",
-      publishedTime: post.date,
       locale: locale === "ar" ? "ar_EG" : "en_US",
       siteName: "DIWAN ديوان",
     },

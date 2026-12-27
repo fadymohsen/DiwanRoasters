@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import type {
   AdjustReason, Adjustment, AdminData, CatalogItem, CatalogVariant, Discount, Message, Order, OrderRequest, OrderStatus,
-  PublicCatalog, ShippingRate, StoreCategory, StoreSettings,
+  PublicCatalog, ShippingRate, StoreCategory, StoreSettings, StoreBlog,
 } from "@/lib/types";
 import { useToastStore } from "@/store/useToastStore";
 import {
@@ -22,8 +22,8 @@ import { DEFAULT_SITE_CONTENT, normalizeSiteContent, type SiteContent } from "@/
 
 // The types live in lib/types.ts so the server can use them too. They are re-exported here for the existing imports.
 export type {
-  AdjustReason, Adjustment, CatalogItem, CatalogVariant, Discount, DiscountType, Gift, Message, Order, OrderLine, OrderStatus, PayMethod,
-  ProductStatus, Refund, ShippingRate, StoreCategory, StoreSettings, TimelineEvent,
+  AdjustReason, Adjustment, BlogSection, BlogStatus, CatalogItem, CatalogVariant, Discount, DiscountType, Gift, Message, Order, OrderLine,
+  OrderStatus, PayMethod, ProductStatus, Refund, ShippingRate, StoreCategory, StoreSettings, StoreBlog, TimelineEvent,
 } from "@/lib/types";
 
 const EMPTY_SETTINGS: StoreSettings = { storeName: "DIWAN", phone: "", whatsapp: "", supportEmail: "", orderPrefix: "DW" };
@@ -57,6 +57,7 @@ interface CatalogState {
   settings: StoreSettings;
   customBlend: CustomBlendConfig;
   siteContent: SiteContent;
+  blogs: StoreBlog[];
   /** the storefront catalog has arrived (or the built-in fallback is showing) */
   ready: boolean;
   /** the back-office data has arrived */
@@ -74,6 +75,8 @@ interface CatalogState {
   deleteCategory: (id: string) => Promise<string | null>;
   upsertDiscount: (d: Discount) => Promise<string | null>;
   deleteDiscount: (id: string) => Promise<string | null>;
+  upsertBlog: (b: StoreBlog) => Promise<string | null>;
+  deleteBlog: (id: string) => Promise<string | null>;
   upsertRate: (r: ShippingRate) => Promise<string | null>;
   deleteRate: (id: string) => Promise<string | null>;
   updateSettings: (patch: Partial<StoreSettings>) => Promise<string | null>;
@@ -122,6 +125,7 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
     settings: EMPTY_SETTINGS,
     customBlend: DEFAULT_CUSTOM_BLEND_CONFIG,
     siteContent: DEFAULT_SITE_CONTENT,
+    blogs: [],
     ready: false,
     adminReady: false,
 
@@ -133,6 +137,7 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
         settings: c.settings,
         customBlend: normalizeCustomBlendConfig(c.customBlend),
         siteContent: normalizeSiteContent(c.siteContent),
+        blogs: c.blogs ?? [],
         ready: true,
       }),
 
@@ -191,6 +196,15 @@ export const useCatalogStore = create<CatalogState>()((set, get) => {
     deleteCategory: (id) => {
       set((s) => ({ categories: s.categories.filter((c) => c.id !== id) }));
       return save(() => adminApi("DELETE", `/api/admin/categories/${encodeURIComponent(id)}`));
+    },
+
+    upsertBlog: (b) => {
+      set((s) => ({ blogs: s.blogs.some((x) => x.id === b.id) ? s.blogs.map((x) => (x.id === b.id ? b : x)) : [b, ...s.blogs] }));
+      return save(() => adminApi("PUT", `/api/admin/blogs/${encodeURIComponent(b.id)}`, b));
+    },
+    deleteBlog: (id) => {
+      set((s) => ({ blogs: s.blogs.filter((x) => x.id !== id) }));
+      return save(() => adminApi("DELETE", `/api/admin/blogs/${encodeURIComponent(id)}`));
     },
 
     upsertDiscount: (d) => {

@@ -3,7 +3,7 @@ import { normalizeCustomBlendConfig, type CustomBlendConfig } from "@/lib/custom
 import { normalizeSiteContent, type SiteContent } from "@/lib/siteContent";
 import { query } from "@/lib/server/db";
 import type {
-  Adjustment, AdminData, CatalogItem, Discount, Message, Order, PublicCatalog, ShippingRate, StoreCategory, StoreSettings,
+  Adjustment, AdminData, CatalogItem, Discount, Message, Order, PublicCatalog, ShippingRate, StoreCategory, StoreSettings, StoreBlog,
 } from "@/lib/types";
 
 export const CATALOG_TAG = "catalog";
@@ -50,6 +50,20 @@ export const toOrder = (r: Row): Order => ({
 const toMessage = (r: Row): Message => ({ id: r.id, createdAt: r.created_at, name: r.name, contact: r.contact, topic: r.topic, body: r.body, read: r.read });
 
 const toAdjustment = (r: Row): Adjustment => ({ id: r.id, at: r.at, itemId: r.product_id, variantKey: r.variant_key, delta: r.delta, reason: r.reason, note: r.note });
+
+export const toStoreBlog = (r: Row): StoreBlog => ({
+  id: r.id,
+  title: { ar: r.title_ar, en: r.title_en },
+  subtitle: { ar: r.subtitle_ar, en: r.subtitle_en },
+  category: { ar: r.category_ar, en: r.category_en },
+  date: r.date,
+  readTime: r.read_time,
+  cover: r.cover,
+  coverAlt: { ar: r.cover_alt_ar, en: r.cover_alt_en },
+  body: r.body ?? { en: [], ar: [] },
+  status: r.status,
+  sort: r.sort,
+});
 
 /* ---------- reads ---------- */
 
@@ -120,25 +134,33 @@ export async function readSiteContent(): Promise<SiteContent> {
 
 export const readDiscounts = async () => (await query("SELECT * FROM discounts ORDER BY code")).map(toDiscount);
 
+export async function readBlogs(onlyPublished = false): Promise<StoreBlog[]> {
+  const rows = await query(
+    `SELECT * FROM blogs${onlyPublished ? " WHERE status = 'published'" : ""} ORDER BY sort, created_at DESC`,
+  );
+  return rows.map(toStoreBlog);
+}
+
 /** What visitors see. Cached, and refreshed whenever the back office changes anything. */
 export async function getPublicCatalog(): Promise<PublicCatalog> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
-  const [items, categories, shippingRates, settings, customBlend, siteContent] = await Promise.all([
+  const [items, categories, shippingRates, settings, customBlend, siteContent, blogs] = await Promise.all([
     readItems(true),
     readCategories(true),
     readRates(true),
     readSettings(),
     readCustomBlendConfig(),
     readSiteContent(),
+    readBlogs(true),
   ]);
-  return { items, categories, shippingRates, settings, customBlend, siteContent };
+  return { items, categories, shippingRates, settings, customBlend, siteContent, blogs };
 }
 
 /** Everything the back office needs. Never cached. */
 export async function getAdminData(): Promise<AdminData> {
-  const [items, categories, shippingRates, settings, customBlend, siteContent, orders, messages, adjustments, discounts] = await Promise.all([
+  const [items, categories, shippingRates, settings, customBlend, siteContent, orders, messages, adjustments, discounts, blogs] = await Promise.all([
     readItems(false),
     readCategories(false),
     readRates(false),
@@ -149,9 +171,10 @@ export async function getAdminData(): Promise<AdminData> {
     query("SELECT * FROM messages ORDER BY created_at DESC LIMIT 500"),
     query("SELECT * FROM adjustments ORDER BY at DESC LIMIT 1000"),
     readDiscounts(),
+    readBlogs(false),
   ]);
   return {
-    items, categories, shippingRates, settings, customBlend, siteContent, discounts,
+    items, categories, shippingRates, settings, customBlend, siteContent, discounts, blogs,
     orders: orders.map(toOrder),
     messages: messages.map(toMessage),
     adjustments: adjustments.map(toAdjustment),

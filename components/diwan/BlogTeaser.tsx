@@ -3,10 +3,10 @@
 import Link from "@/components/ui/LocLink";
 import Reveal from "@/components/ui/Reveal";
 import { useLangStore } from "@/lib/lang";
-import { BLOG_POSTS } from "@/data/blogs";
+import { useCatalogStore } from "@/store/useCatalogStore";
 
 function formatDate(iso: string, lang: "en" | "ar") {
-  return new Date(iso).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", {
+  return new Date(iso + "T00:00:00").toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -16,6 +16,10 @@ function formatDate(iso: string, lang: "en" | "ar") {
 export default function BlogTeaser() {
   const lang = useLangStore((s) => s.lang);
   const ar = lang === "ar";
+  const blogs = useCatalogStore((s) => s.blogs);
+  const visible = blogs.filter((p) => p.status === "published").slice(0, 3);
+
+  if (visible.length === 0) return null;
 
   return (
     <section className="bg-sand py-16 md:py-28">
@@ -48,10 +52,10 @@ export default function BlogTeaser() {
 
         {/* Cards */}
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {BLOG_POSTS.map((post, i) => (
-            <Reveal key={post.slug} delay={0.05 + i * 0.08} className="h-full">
+          {visible.map((post, i) => (
+            <Reveal key={post.id} delay={0.05 + i * 0.08} className="h-full">
               <Link
-                href={`/blog/${post.slug}`}
+                href={`/blog/${post.id}`}
                 className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition hover:shadow-md"
               >
                 <div className="aspect-[16/9] shrink-0 overflow-hidden">

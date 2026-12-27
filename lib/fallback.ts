@@ -1,9 +1,10 @@
 import { CATEGORY_IDS, CATEGORY_META, PRODUCTS } from "@/data/products";
 import { DEFAULT_SHIPPING_RATES } from "@/data/shipping";
+import { BLOG_POSTS } from "@/data/blogs";
 import { DEFAULT_CUSTOM_BLEND_CONFIG } from "@/lib/customBlend";
 import { DEFAULT_SITE_CONTENT } from "@/lib/siteContent";
 import { SITE } from "@/lib/site";
-import type { PublicCatalog } from "@/lib/types";
+import type { PublicCatalog, StoreBlog } from "@/lib/types";
 
 const sku = (id: string, key: string) => `DW-${id.toUpperCase().slice(0, 4)}-${key === "default" ? "200" : key.split("-").map((x) => x.slice(0, 3).toUpperCase()).join("")}`;
 
@@ -39,5 +40,18 @@ export function fallbackCatalog(): PublicCatalog {
     settings: { storeName: "DIWAN", phone: SITE.phone, whatsapp: SITE.phone, supportEmail: "", orderPrefix: "DW" },
     customBlend: DEFAULT_CUSTOM_BLEND_CONFIG,
     siteContent: DEFAULT_SITE_CONTENT,
+    blogs: BLOG_POSTS.map((p, i): StoreBlog => ({
+      id: p.slug,
+      title: p.title,
+      subtitle: p.subtitle,
+      category: p.category,
+      date: p.date,
+      readTime: p.readTime,
+      cover: p.cover,
+      coverAlt: p.coverAlt,
+      body: p.body,
+      status: "published",
+      sort: i,
+    })),
   };
 }

@@ -135,4 +135,25 @@ CREATE TABLE IF NOT EXISTS hits (
   at bigint NOT NULL
 );
 CREATE INDEX IF NOT EXISTS hits_key_idx ON hits (key, at);
+
+CREATE TABLE IF NOT EXISTS blogs (
+  id text PRIMARY KEY,
+  title_ar text NOT NULL DEFAULT '',
+  title_en text NOT NULL DEFAULT '',
+  subtitle_ar text NOT NULL DEFAULT '',
+  subtitle_en text NOT NULL DEFAULT '',
+  category_ar text NOT NULL DEFAULT '',
+  category_en text NOT NULL DEFAULT '',
+  date text NOT NULL DEFAULT '',
+  read_time integer NOT NULL DEFAULT 1,
+  cover text NOT NULL DEFAULT '',
+  cover_alt_ar text NOT NULL DEFAULT '',
+  cover_alt_en text NOT NULL DEFAULT '',
+  body jsonb NOT NULL DEFAULT '{"en":[],"ar":[]}',
+  status text NOT NULL DEFAULT 'draft',
+  sort integer NOT NULL DEFAULT 0,
+  created_at bigint NOT NULL DEFAULT 0,
+  updated_at bigint NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS blogs_status_idx ON blogs (status);
 `;
