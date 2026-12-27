@@ -2,7 +2,6 @@
 
 import Link from "@/components/ui/LocLink";
 import Reveal from "@/components/ui/Reveal";
-import { SplitText } from "@/components/ui/motion";
 import { useLangStore } from "@/lib/lang";
 import { BLOG_POSTS } from "@/data/blogs";
 
@@ -25,11 +24,9 @@ export default function BlogTeaser() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
           <div>
             <Reveal>
-              <SplitText
-                as="h2"
-                text={ar ? "من المدوّنة" : "From the Blog"}
-                className="block font-serif text-4xl font-bold leading-tight text-green md:text-5xl"
-              />
+              <h2 className="font-serif text-4xl font-bold leading-normal text-green md:text-5xl">
+                {ar ? "من المدوّنة" : "From the Blog"}
+              </h2>
             </Reveal>
             <Reveal delay={0.07}>
               <p className="mt-3 max-w-sm text-ink/70">
@@ -52,12 +49,12 @@ export default function BlogTeaser() {
         {/* Cards */}
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {BLOG_POSTS.map((post, i) => (
-            <Reveal key={post.slug} delay={0.05 + i * 0.08}>
+            <Reveal key={post.slug} delay={0.05 + i * 0.08} className="h-full">
               <Link
                 href={`/blog/${post.slug}`}
-                className="group block overflow-hidden rounded-[14px] bg-white shadow-sm transition hover:shadow-md"
+                className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-white shadow-sm transition hover:shadow-md"
               >
-                <div className="aspect-[16/9] overflow-hidden">
+                <div className="aspect-[16/9] shrink-0 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={post.cover}
@@ -66,7 +63,7 @@ export default function BlogTeaser() {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                   />
                 </div>
-                <div className="p-5 md:p-6">
+                <div className="flex flex-1 flex-col p-5 md:p-6">
                   <p className="mb-2 text-xs text-n400">
                     {formatDate(post.date, lang)}
                     <span aria-hidden="true" className="mx-2">·</span>
@@ -75,7 +72,7 @@ export default function BlogTeaser() {
                   <h3 className="font-editorial text-xl font-semibold leading-snug text-green transition group-hover:text-aqeeq md:text-2xl">
                     {post.title[lang]}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-n500 md:text-base">
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-n500 md:text-base">
                     {post.subtitle[lang]}
                   </p>
                 </div>
