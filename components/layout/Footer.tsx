@@ -55,6 +55,7 @@ export default function Footer() {
             <h3 className={col}>DIWAN</h3>
             <ul className="space-y-3">
               <li><Link href="/our-story" className={link}>{l({ en: "Our Story", ar: "حكايتنا" })}</Link></li>
+              <li><Link href="/blog" className={link}>{l({ en: "Blog", ar: "المدوّنة" })}</Link></li>
               <li><Link href="/#brew" className={link}>{l({ en: "Brewing Guide", ar: "دليل التحضير" })}</Link></li>
               <li><Link href="/#business" className={link}>{l({ en: "For Business", ar: "للأعمال" })}</Link></li>
               <li><Link href="/contact" className={link}>{l({ en: "Contact", ar: "تواصل معنا" })}</Link></li>

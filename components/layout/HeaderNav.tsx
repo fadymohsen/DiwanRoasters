@@ -56,6 +56,7 @@ export default function HeaderNav() {
     { href: "/#brew", label: l({ en: "Brewing Guide", ar: "دليل التحضير" }) },
     { href: "/#business", label: l({ en: "For Business", ar: "للأعمال" }) },
     { href: "/our-story", label: l({ en: "Our Story", ar: "حكايتنا" }) },
+    { href: "/blog", label: l({ en: "Blog", ar: "المدوّنة" }) },
     { href: "/contact", label: l({ en: "Contact", ar: "تواصل معنا" }) },
   ];
 
