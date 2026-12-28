@@ -9,7 +9,9 @@ import { WhatsAppIcon } from "@/components/ui/SocialIcons";
 /** Floating chat button, bottom right on every storefront page. */
 export default function WhatsAppButton() {
   const lang = useLangStore((s) => s.lang);
-  const journal = usePathname().split("/")[2] === "blog";
+  const route = usePathname().split("/")[2];
+  if (route === "links") return null;
+  const journal = route === "blog";
   const label = lang === "ar" ? "تحدث معنا على واتساب" : "Chat with us on WhatsApp";
   const text = lang === "ar" ? "مرحباً ديوان، أريد أن أسأل عن القهوة." : "Hello DIWAN, I have a question about your coffee.";
   return (

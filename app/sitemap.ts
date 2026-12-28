@@ -10,6 +10,7 @@ const PRIORITY: Record<string, number> = {
   "/custom-blend":       0.9,
   "/blog":               0.8,
   "/our-story":          0.7,
+  "/links":              0.5,
   "/contact":            0.7,
   "/gift-box":           0.6,
   "/privacy":            0.3,
@@ -25,6 +26,7 @@ const FREQ: Record<string, MetadataRoute.Sitemap[number]["changeFrequency"]> = {
   "/blog":               "weekly",
   "/our-story":          "monthly",
   "/contact":            "monthly",
+  "/links":              "monthly",
   "/gift-box":           "monthly",
   "/privacy":            "yearly",
   "/refund-policy":      "yearly",
@@ -34,7 +36,7 @@ const FREQ: Record<string, MetadataRoute.Sitemap[number]["changeFrequency"]> = {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const ids = await getPublicCatalog().then((c) => c.items.map((i) => i.id)).catch(() => PRODUCTS.map((p) => p.id));
-  const staticPaths = ["", "/shop", "/custom-blend", "/blog", "/our-story", "/contact", "/gift-box", "/privacy", "/refund-policy", "/cancellation-policy", "/shipping-policy"];
+  const staticPaths = ["", "/shop", "/custom-blend", "/blog", "/our-story", "/contact", "/links", "/gift-box", "/privacy", "/refund-policy", "/cancellation-policy", "/shipping-policy"];
   const blogPaths = BLOG_POSTS.map((p) => `/blog/${p.slug}`);
   const paths = [...staticPaths, ...ids.map((id) => `/shop/${id}`), ...blogPaths];
   return paths.flatMap((p) =>

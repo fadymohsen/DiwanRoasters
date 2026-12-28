@@ -51,6 +51,13 @@ export const PAGES: Record<string, Entry> = {
       ar: "صمّم توليفة القهوة الخاصة بك من ديوان خطوة بخطوة: إسبريسو أو قهوة تركي، اختار الحبوب والتحميص والكمية. اطلب بأسعار المتجر مع توصيل لأنحاء مصر.",
     },
   },
+  "/links": {
+    title: { en: "Official links", ar: "روابط ديوان الرسمية" },
+    description: {
+      en: "Visit Diwan Roastery, chat on WhatsApp or follow us on Instagram, Facebook and TikTok.",
+      ar: "زور موقع ديوان، كلمنا على واتساب أو تابعنا على إنستجرام وفيسبوك وتيك توك.",
+    },
+  },
   "/blog": {
     title: { en: "Blog", ar: "المدوّنة" },
     description: {
